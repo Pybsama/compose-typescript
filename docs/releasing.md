@@ -29,7 +29,7 @@ In the settings of the repository on GitHub, "Environments", make `npm`, and all
 
 ## By hand
 
-It works without GitHub too: `npm publish` here, then in `create/`. The first command takes a moment, because it writes the type files. npm needs a few minutes until people can install the framework, and until then new projects cannot be installed. Make the tag afterwards: the workflow leaves out what is on npm already.
+It works without GitHub too: `npm publish` here, then in `create/`. The first command takes a moment, because it writes the type files. npm needs a few minutes until people can install the framework, and until then new projects cannot be installed. Publish from `next`, and wait with `create/` until `npm view compose-typescript version` says the new number. Merge into `main` and make the tag afterwards: the websites name the new version, and the workflow leaves out what is on npm already.
 
 ## Afterwards
 
