@@ -873,10 +873,8 @@ px(v: Size): string
 ratingFill(value: number, place: number, step?: number): number
 redirect(href: string, status?: 301 | 302 | 303 | 307 | 308): never
 referentialEqualityPolicy(): SnapshotMutationPolicy<T>
-renderComposable(container: Element, content: Content, style?): Composition
-renderComposable style: __@CHANGES@5737?: (changes: X) => void; theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles
-renderToString(content: Content, style?): { html: string; css: string; }
-renderToString style: __@CHANGES@5737?: (changes: X) => void; theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles
+renderComposable(container: Element, content: Content, style?: { theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles }): Composition
+renderToString(content: Content, style?: { theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles }): { html: string; css: string; }
 repeatable(iterations: number, animation: AnimationSpec, options?: { repeatMode?: "restart" | "reverse"; initialStartOffset?: number }): AnimationSpec
 scaleIn(options?: { transformOrigin?: string; animationSpec?; initialScale?: number }): EnterTransition
 scaleOut(options?: { transformOrigin?: string; animationSpec?; targetScale?: number }): ExitTransition
@@ -947,7 +945,6 @@ type AnimationEndReason = "Finished" | "BoundReached" | "Interrupted" | "Cancell
 type AnimationResult: endReason: "BoundReached" | "Cancelled" | "Finished" | "Interrupted"; value: T; velocity: T
 type AnimationSpec: valueAt(elapsed: number, from: number, to: number, initialVelocity: number): { value: number; velocity: number }; durationOf(from: number, to: number, initialVelocity: number): number; readonly timing?: CssTiming; readonly absolute?: boolean
 type AnyRule = Rule<V, T> | AsyncRule<V>
-type AppTheme: __@CHANGES@5737?: (changes: X) => void
 type AsyncRule: delay: number; check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>
 type AsyncRuleContext: signal: AbortSignal
 type AvatarState: hasPicture: boolean

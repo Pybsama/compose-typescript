@@ -62,7 +62,8 @@ const createPrinter = ({ checker, callsOf, isOptional, isOptions }) => {
   };
   const hasOptions = (type) => shapesOf(type).every(isOptions);
   const optionsOf = (type) => {
-    const shapes = shapesOf(type).map((shape) => checker.getPropertiesOfType(shape));
+    // A property that is named by a symbol is only there for TypeScript, and its number changes with every edit.
+    const shapes = shapesOf(type).map((shape) => checker.getPropertiesOfType(shape).filter((p) => !p.name.startsWith("__@")));
     if (shapes.length > 1) {
       const names = [...new Set(shapes.flat().map((p) => p.name))];
       return names.map((name) => {
