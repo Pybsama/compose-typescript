@@ -2,8 +2,6 @@
 title: Getting started
 description: Compose Material comes with compose-typescript. Import a component, give the app a theme, and add the font.
 ---
-> These pages describe version 0.2.0, which is not on npm yet. npm has 0.1.1, which has no Compose Material. The commands below give you that version until 0.2.0 is out.
-
 Compose Material is a part of the package `compose-typescript`. There is nothing else to install.
 
 ```bash

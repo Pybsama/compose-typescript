@@ -25,8 +25,6 @@ export default HomePage;
 
 You need Node 22.12 or newer.
 
-> Version 0.2.0, which this page describes, is not on npm yet. npm has 0.1.1, where every component is imported from `compose-typescript`.
-
 ```bash
 npm create compose-typescript@latest
 ```
@@ -81,6 +79,7 @@ npx skills add ahmadnathanfirdaus/compose-typescript
 |---|---|
 | [Rukun](https://github.com/ahmadnathanfirdaus/rukun) | A social network that runs as an app: feed, stories, realtime chat, groups, events, a marketplace. How a large app is divided, with most of Compose UI, its own API, and dummy data |
 | [Teduh](https://github.com/ahmadnathanfirdaus/teduh) | The website of a car maker that does not exist, in two languages, exported to HTML. A look of its own on Basic components, pictures, a film, and forms |
+| [Two shops](https://github.com/ahmadnathanfirdaus/two-shops) | The back office of two shops: orders in a `DataTable`, charts, forms, QR codes. Every page of Compose UI takes the look of the shop that is open, without knowing about it |
 
 ## Working on the framework
 

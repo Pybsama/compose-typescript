@@ -2,8 +2,6 @@
 title: AI assistants
 description: A skill that teaches Claude Code, Cursor, Codex, and others this framework, so they do not write React or Kotlin from memory.
 ---
-> The skill comes with version 0.2.0, which is not on npm yet.
-
 No AI model has learned compose-typescript. Without help it writes React, Kotlin, or an option that does not exist. The skill gives it the rules, examples that compile, and a list of all public names to search before it uses one.
 
 It is plain text in the format of [Agent Skills](https://agentskills.io), and most assistants read it by themselves when a task needs it.

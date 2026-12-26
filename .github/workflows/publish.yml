@@ -57,6 +57,7 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       # `npm stage` came with 11.15.
       - run: npm install --global npm@^11.15.0
-      - run: npm stage publish
-      - run: npm stage publish
+      # A version that was published by hand is on npm already, and cannot be sent again.
+      - run: npm view "compose-typescript@${GITHUB_REF_NAME#v}" version || npm stage publish
+      - run: npm view "create-compose-typescript@${GITHUB_REF_NAME#v}" version || npm stage publish
         working-directory: create
