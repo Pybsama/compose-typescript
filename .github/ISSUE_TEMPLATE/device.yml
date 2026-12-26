@@ -12,7 +12,7 @@ body:
     id: page
     attributes:
       label: Which page or component?
-      placeholder: https://ahmadnathanfirdaus.github.io/compose-typescript/ui/components/dialogs
+      placeholder: https://ahmadnathanfirdaus.github.io/compose-typescript/ui/components/dialog
     validations: { required: true }
   - type: textarea
     id: seen
