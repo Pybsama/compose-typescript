@@ -92,7 +92,8 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
   const written = await readFile(join(outDir, "index.html"), "utf8");
   await prepareServerDir(serverDirOf(config));
   const bundle = await bundleForServer(config, entry, plugins);
-  const hadSourceMaps = process.sourceMapsEnabled;
+  // Bun does not have this value.
+  const hadSourceMaps = process.sourceMapsEnabled ?? false;
   process.setSourceMapsEnabled(true);
   const write = async (name, content) => {
     if (name.split(/[\\/]/).includes("..")) throw new Error(`Invalid path: ${name}`);

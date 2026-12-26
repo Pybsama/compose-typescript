@@ -2,6 +2,12 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Every change that needs your hand is in [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
+## 0.2.1
+
+### Repaired
+
+- `vite build` failed on computers that have Bun and no Node.
+
 ## 0.2.0
 
 The framework and its components with a look are two things now. **`npx compose-typescript migrate` changes the imports of an app.**
