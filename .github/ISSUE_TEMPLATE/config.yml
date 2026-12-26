@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A question, or an idea
+    url: https://github.com/ahmadnathanfirdaus/compose-typescript/discussions
+    about: Ask how something is done, or talk about a new component before writing it.
+  - name: A security problem
+    url: https://github.com/ahmadnathanfirdaus/compose-typescript/security/advisories/new
+    about: Please report it privately.

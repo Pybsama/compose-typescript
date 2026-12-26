@@ -51,7 +51,7 @@ const addressOf = (path: string) => `${HOST}${BASE}${path.slice(1)}${/^\/(ui|mat
 describe("the exported sites", () => {
   test("have every page of their navigation, an index of all pages, and the old addresses", () => {
     const expected = [
-      ...["/", "/contents", ...pathsOf(SITES.framework)], ...DESIGN_SYSTEMS.flatMap((site) => ["", "/contents", ...pathsOf(SITES[site])].map((path) => `/${site}${path}`)),
+      ...["/", "/contents", "/samples", ...pathsOf(SITES.framework)], ...DESIGN_SYSTEMS.flatMap((site) => ["", "/contents", ...pathsOf(SITES[site])].map((path) => `/${site}${path}`)),
       ...listFiles("content/components/*.md").map((file) => file.slice("content".length, -".md".length)),
     ];
     for (const path of expected) expect([...pages.keys()]).toContain(path);

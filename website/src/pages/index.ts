@@ -23,7 +23,7 @@ export const load = () => ({
   source: highlight(library.sources.example("home/counter")!.trimEnd(), "ts"),
   html: highlight(readable(renderToString(Counter).html), "html"),
   state: parseInline(
-    "**Where it stands:** a prototype. Names can still change. A company website and a social network run on it, both made to try it out. " +
+    "**Where it stands:** a prototype. Names can still change. Three [sample projects](/samples) run on it, made to try it out. " +
     "The [list of limits](/docs/browsers) says what has not been checked yet.",
   ),
 });

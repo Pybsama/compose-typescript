@@ -75,13 +75,11 @@ npx skills add ahmadnathanfirdaus/compose-typescript
 
 ## Sample projects
 
-| Project | What it shows |
-|---|---|
-| [Rukun](https://github.com/ahmadnathanfirdaus/rukun) | A social network that runs as an app: feed, stories, realtime chat, groups, events, a marketplace. How a large app is divided, with most of Compose UI, its own API, and dummy data |
-| [Teduh](https://github.com/ahmadnathanfirdaus/teduh) | The website of a car maker that does not exist, in two languages, exported to HTML. A look of its own on Basic components, pictures, a film, and forms |
-| [Two shops](https://github.com/ahmadnathanfirdaus/two-shops) | The back office of two shops: orders in a `DataTable`, charts, forms, QR codes. Every page of Compose UI takes the look of the shop that is open, without knowing about it |
+[Rukun](https://github.com/ahmadnathanfirdaus/rukun), a social network, [Teduh](https://github.com/ahmadnathanfirdaus/teduh), the website of a car maker, and [Two shops](https://github.com/ahmadnathanfirdaus/two-shops), a back office. [Pictures, and what to look at in each](https://ahmadnathanfirdaus.github.io/compose-typescript/samples).
 
 ## Working on the framework
+
+Help is welcome, also without code: [CONTRIBUTING.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CONTRIBUTING.md) says how. Questions go to [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
 
 You need [Bun](https://bun.sh) 1.3+.
 

@@ -1,0 +1,41 @@
+name: Something does not work
+description: A mistake in the framework, in Compose UI, in Compose Material, or in the tools
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: code
+    attributes:
+      label: The smallest code that shows it
+      description: A page or a component that can be copied into a new project (`npm create compose-typescript@latest`). A link to a repository is fine too.
+      render: ts
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`npm ls compose-typescript`"
+      placeholder: 0.2.1
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options: [In the dev server, In a build, On the server (SSR), In a test, "In `npm create`, or another command"]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari 26 on an iPhone 15
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: The whole text from the terminal or the console.
+      render: text

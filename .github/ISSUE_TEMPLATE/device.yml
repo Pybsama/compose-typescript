@@ -1,0 +1,21 @@
+name: Tried it on a real device
+description: What you saw on a phone, on a tablet, or with a screen reader. "All fine" helps too
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device, system, and browser
+      placeholder: Pixel 8, Android 16, Chrome, TalkBack
+    validations: { required: true }
+  - type: input
+    id: page
+    attributes:
+      label: Which page or component?
+      placeholder: https://ahmadnathanfirdaus.github.io/compose-typescript/ui/components/dialogs
+    validations: { required: true }
+  - type: textarea
+    id: seen
+    attributes:
+      label: What worked, and what did not?
+    validations: { required: true }

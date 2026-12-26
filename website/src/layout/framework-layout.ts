@@ -9,6 +9,7 @@ import { PageTree } from "./page-tree.ts";
 const LINKS = [
   { href: "/docs/getting-started", label: "Documentation", section: "/docs" },
   { href: "/components", label: "Components", section: "/components" },
+  { href: "/samples", label: "Samples", section: "/samples" },
   { href: "ui:/", label: "Compose UI" },
   { href: "material:/", label: "Compose Material" },
 ];

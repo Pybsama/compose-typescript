@@ -1,0 +1,14 @@
+name: The documentation is wrong or unclear
+description: A mistake, something missing, or a sentence that cannot be understood
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Address of the page
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you want to know, and what did the page say?
+    validations: { required: true }
