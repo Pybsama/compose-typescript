@@ -3,6 +3,7 @@ import {
   AnchoredDraggableState, Box, Element, Modifier, MutableInteractionSource, anchoredDraggable, combinedClickable, detectTapGestures, draggable, draggable2D,
   flushSync, mutableStateOf, pointerInput, renderComposable, renderToString, transformable, type Composition, type TransformChange,
 } from "../src/framework.ts";
+import { swallowNextClick } from "../src/style/modifier/pointer-input.ts";
 
 let app: Composition | undefined;
 beforeEach(() => {
@@ -283,4 +284,14 @@ describe("transformable", () => {
     key(el, "ArrowLeft");
     expect([changes[1].zoom, changes[2].pan]).toEqual([1 / 1.2, { x: 40, y: 0 }]);
   });
+});
+
+it("ends quietly when the test it belongs to is over, and its window gone", () => {
+  swallowNextClick();
+  vi.stubGlobal("window", undefined);
+  try {
+    expect(() => vi.advanceTimersByTime(60)).not.toThrow();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

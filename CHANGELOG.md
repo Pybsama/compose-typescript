@@ -2,6 +2,12 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Every change that needs your hand is in [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
+## Next
+
+### Repaired
+
+- A test of an app could fail with `window is not defined` when it ended right after a drag or a long press.
+
 ## 0.2.1
 
 ### Repaired
