@@ -98,6 +98,6 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 
 ## Search engines
 
-With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data.
+With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
 
 A site in a folder, such as `example.com/docs/`, needs the `base` option of Vite. `Link` adds it to addresses, and `publicUrl("/logo.svg")` does the same for files in the public folder.
