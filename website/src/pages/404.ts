@@ -5,7 +5,7 @@ import { textLink } from "../../shared/article/inline.ts";
 import { SiteLink } from "../../shared/article/site-link.ts";
 import { Type } from "../../shared/theme.ts";
 
-export const meta = { title: "Page not found | compose-typescript" };
+export const meta = { title: "Page not found | Compose TypeScript" };
 
 const NotFoundPage = () => {
   PageColumn({ title: "There is no page at this address", description: "It may have been renamed. Components with a look are on the sites of the two design systems since version 0.2." }, () => {

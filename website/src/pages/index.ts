@@ -29,7 +29,7 @@ export const load = () => ({
 });
 
 export const meta: PageMeta = {
-  title: "compose-typescript, a web framework written like Jetpack Compose",
+  title: "Compose TypeScript, a web framework written like Jetpack Compose",
   description: "Composables, state, and modifiers as in Jetpack Compose, in TypeScript. The result is plain HTML and CSS, exported at build time or made per request.",
 };
 
@@ -47,7 +47,7 @@ const HomePage = ({ data }: PageProps<typeof load>) => {
   }, () => {
     Text("Write it like Jetpack Compose, get plain HTML", { as: "h1", style: Type.display, modifier: Modifier.widthIn({ max: "46rem" }).css({ "text-wrap": "balance" }) });
     Text(
-      "compose-typescript is a web framework in TypeScript. Interfaces are functions that call other functions, with state, remember, and modifiers as you know them from Android. What visitors get is HTML and CSS that can be read, searched, and printed.",
+      "Compose TypeScript is a web framework in TypeScript. Interfaces are functions that call other functions, with state, remember, and modifiers as you know them from Android. What visitors get is HTML and CSS that can be read, searched, and printed.",
       { as: "p", style: Type.lead, color: Colors.muted, modifier: Modifier.widthIn({ max: Width.measure }).padding({ top: 20, bottom: 28 }).css({ "text-wrap": "pretty" }) },
     );
     Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(12) }, () => {

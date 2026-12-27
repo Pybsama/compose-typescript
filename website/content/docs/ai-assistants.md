@@ -2,7 +2,7 @@
 title: AI assistants
 description: A skill that teaches Claude Code, Cursor, Codex, and others this framework, so they do not write React or Kotlin from memory.
 ---
-No AI model has learned compose-typescript. Without help it writes React, Kotlin, or an option that does not exist. The skill gives it the rules, examples that compile, and a list of all public names to search before it uses one.
+No AI model has learned Compose TypeScript. Without help it writes React, Kotlin, or an option that does not exist. The skill gives it the rules, examples that compile, and a list of all public names to search before it uses one.
 
 It is plain text in the format of [Agent Skills](https://agentskills.io), and most assistants read it by themselves when a task needs it.
 
@@ -15,7 +15,7 @@ It is plain text in the format of [Agent Skills](https://agentskills.io), and mo
 The same few lines do it. Put them into `AGENTS.md`, or into `CLAUDE.md` when the project has one, because Claude Code then reads only that:
 
 ```text AGENTS.md
-Before you write or change code with compose-typescript, read
+Before you write or change code with Compose TypeScript, read
 node_modules/compose-typescript/skills/compose-typescript/SKILL.md
 ```
 

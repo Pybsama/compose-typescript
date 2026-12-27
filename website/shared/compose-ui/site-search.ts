@@ -11,7 +11,7 @@ const useSearchCss = widgetCss("site-search", [
   // The results are worth more than the links next to it while there is no room for both.
   "@media (min-width:64rem) and (max-width:75rem){header:has([data-site-search] input[aria-expanded=true])>nav{display:none!important}}",
   // The key that opens it, for those who have a keyboard.
-  `@media (min-width:48rem){[data-site-search]:has(input:placeholder-shown):not(:focus-within)>div:first-child::after{content:"/" / "";font:0.8125rem var(--docs-fonts-code);color:var(--ui-colors-muted);border:1px solid var(--ui-colors-outline);border-radius:5px;padding:1px 7px;margin-inline:8px 12px}}`,
+  `@media (min-width:48rem) and (max-width:63.99rem),(min-width:75rem){[data-site-search]:has(input:placeholder-shown):not(:focus-within)>div:first-child::after{content:"/" / "";font:0.8125rem var(--docs-fonts-code);color:var(--ui-colors-muted);border:1px solid var(--ui-colors-outline);border-radius:5px;padding:1px 7px;margin-inline:8px 12px}}`,
 ]);
 
 /** `example` is for the empty search. */

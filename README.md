@@ -1,8 +1,10 @@
-# compose-typescript
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ahmadnathanfirdaus/compose-typescript/main/.github/logo-dark.svg"><img src="https://raw.githubusercontent.com/ahmadnathanfirdaus/compose-typescript/main/.github/logo-light.svg" width="72" height="72" alt=""></picture>
+
+# Compose TypeScript
 
 A TypeScript web framework that is written like Jetpack Compose. The result is plain HTML and CSS, not canvas or Wasm.
 
-Status: **early**. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. What may change in which version is in [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions).
+Status: **early**. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. What may change in which version is in [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). It does not come from Microsoft, Google, or JetBrains.
 
 ```ts
 import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";

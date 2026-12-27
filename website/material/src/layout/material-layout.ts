@@ -3,6 +3,7 @@ import { AppBar, Button, CssBaseline, Drawer, Link, Scaffold, SvgIcon, Toolbar, 
 import { version } from "../../../../package.json";
 import { textLink } from "../../../shared/article/inline.ts";
 import { SiteLink } from "../../../shared/article/site-link.ts";
+import { BrandMark } from "../../../shared/layout/brand-mark.ts";
 import { LocalSite } from "../../../shared/site.ts";
 import { Text } from "../../../shared/text.ts";
 import { DocsColors, Type, Width } from "../../../shared/theme.ts";
@@ -69,13 +70,9 @@ const MenuButton = (isOpen: boolean, onOpen: () => void) => {
   }, () => SvgIcon(MENU));
 };
 
-/** The mark is two sheets of paper, one above the other. */
 const Wordmark = () => {
   Link({ href: "/", color: "inherit", underline: "none", modifier: Modifier.css({ display: "flex", "align-items": "center", gap: "12px", "white-space": "nowrap", "min-height": "44px" }) }, () => {
-    Element("svg", { attrs: { viewBox: "0 0 26 26", width: 26, height: 26, "aria-hidden": "true" }, modifier: Modifier.css({ "flex-shrink": "0" }) }, () => {
-      Element("rect", { attrs: { width: 18, height: 18, rx: 2 }, modifier: Modifier.css({ fill: "currentColor", opacity: "0.5" }) });
-      Element("rect", { attrs: { x: 8, y: 8, width: 18, height: 18, rx: 2 }, modifier: Modifier.css({ fill: "currentColor" }) });
-    });
+    BrandMark({ front: Band.content, back: Band.mark });
     Typography("Compose Material", { variant: "h6", as: "span" });
   });
 };
@@ -123,7 +120,7 @@ const Footer = (isCentered: boolean) => {
     Element("div", { modifier: edge.color(DocsColors.quiet).css({ display: "grid", gap: "8px", "font-size": Type.small.fontSize, "line-height": "1.55", "padding-block": "24px" }) }, () => {
       Element("p", {}, () => {
         Text(`Compose Material ${version}, a design system for `);
-        SiteLink({ href: "framework:/", modifier: textLink }, () => Text("compose-typescript"));
+        SiteLink({ href: "framework:/", modifier: textLink }, () => Text("Compose TypeScript"));
         Text(". These pages are made with it. The other one is ");
         SiteLink({ href: "ui:/", modifier: textLink }, () => Text("Compose UI"));
         Text(".");

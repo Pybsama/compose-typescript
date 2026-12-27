@@ -31,7 +31,10 @@ describe.each(["light", "dark"] as const)("contrast in %s mode", (mode) => {
   test("code can be read on the site of Compose UI too", () => {
     const { css } = renderToString(() => Text("a", { color: docsTheme.colors.code }));
     const colors = Object.fromEntries([...css.matchAll(/--docs-colors-(\w+):light-dark\((#\w+),\s*(#\w+)\)/g)].map(([, name, light, dark]) => [name, { light, dark }]));
-    expect(Object.keys(colors)).toEqual(["code", "codeText", "composable", "literal", "keyword", "comment"]);
-    for (const [name, color] of Object.entries(colors)) if (name !== "code") expect(contrast(color[mode], colors.code[mode]), name).toBeGreaterThanOrEqual(4.5);
+    // The mark is a picture next to the name, so it does not have to be readable on code.
+    const { brandFront, ...inCode } = colors;
+    expect(brandFront).toBeDefined();
+    expect(Object.keys(inCode)).toEqual(["code", "codeText", "composable", "literal", "keyword", "comment"]);
+    for (const [name, color] of Object.entries(inCode)) if (name !== "code") expect(contrast(color[mode], colors.code[mode]), name).toBeGreaterThanOrEqual(4.5);
   });
 });

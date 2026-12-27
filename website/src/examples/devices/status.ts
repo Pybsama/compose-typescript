@@ -10,7 +10,7 @@ const ThisDevice = () => {
   const clipboard = rememberClipboard();
   const share = rememberShare();
   const link = {
-    title: "compose-typescript",
+    title: "Compose TypeScript",
     url: "https://compose-typescript.example",
   };
   Column({ verticalArrangement: Arrangement.spacedBy(12) }, () => {

@@ -6,7 +6,7 @@ import { SECTIONS } from "../../navigation.ts";
 export const load = () => groupsOf(library, SECTIONS);
 
 export const meta = {
-  title: "All components | compose-typescript",
+  title: "All components | Compose TypeScript",
   description: "Every component that belongs to the framework, by what it is for. None of them has a look of its own.",
 };
 

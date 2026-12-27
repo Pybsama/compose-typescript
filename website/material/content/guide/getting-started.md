@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Compose Material comes with compose-typescript. Import a component, give the app a theme, and add the font.
+description: Compose Material comes with Compose TypeScript. Import a component, give the app a theme, and add the font.
 ---
 Compose Material is a part of the package `compose-typescript`. There is nothing else to install.
 

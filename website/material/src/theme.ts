@@ -16,6 +16,8 @@ const { theme: bandTheme } = defineTheme({
     container: { light: "#1565c0", dark: "#0e2a42" },
     content: { light: "#fff", dark: "#e3f2fd" },
     quiet: { light: "#dbe9f9", dark: "#a9c4dc" },
+    /** The second part of the mark. */
+    mark: "#8cc4f6",
   },
 });
 export const Band = bandTheme.colors;

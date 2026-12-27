@@ -28,6 +28,9 @@ export const { theme: docsTheme } = defineTheme({
     accent: "LinkText",
     /** The accent as text. */
     link: "LinkText",
+    /** The two parts of the mark: see BrandMark. */
+    brandFront: { light: "#0b6b4a", dark: "#e9f5ef" },
+    brandBack: "#2fc48d",
     good: "CanvasText",
     bad: "CanvasText",
   },

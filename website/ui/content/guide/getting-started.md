@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Compose UI comes with compose-typescript. Import a component, and its look comes along by itself.
+description: Compose UI comes with Compose TypeScript. Import a component, and its look comes along by itself.
 ---
 Compose UI is a part of the package `compose-typescript`. There is nothing else to install, and nothing to switch on.
 

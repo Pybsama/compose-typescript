@@ -59,7 +59,7 @@ export const ArticlesScreen = () => {
 
 ## Three layers
 
-The apps that were made with compose-typescript so far are divided like this:
+The apps that were made with Compose TypeScript so far are divided like this:
 
 ```text
 src/

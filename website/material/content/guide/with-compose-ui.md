@@ -2,7 +2,7 @@
 title: Next to Compose UI
 description: Both design systems can be in one app, and even on one page. How their names and themes stay apart.
 ---
-[Compose UI](ui:/) is the other design system of compose-typescript. The two know nothing of each other, so an app can use both: a shop in one, its back office in the other, or one player from Compose UI on a page in Material.
+[Compose UI](ui:/) is the other design system of Compose TypeScript. The two know nothing of each other, so an app can use both: a shop in one, its back office in the other, or one player from Compose UI on a page in Material.
 
 > One design system per screen is easier on the eyes. Mix them to move an app from one to the other, or for a component that only one of them has.
 

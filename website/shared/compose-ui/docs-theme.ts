@@ -7,4 +7,6 @@ export const colorsOfComposeUi = {
   text: () => Colors.onSurface, quiet: () => Colors.muted, line: () => Colors.outline, soft: () => Colors.surfaceVariant, stage: () => Colors.surface,
   accent: () => Colors.primary, link: () => Colors.primaryText, good: () => Colors.success, bad: () => Colors.error,
 };
-export const composeUiDocsTheme = copyTheme(docsTheme, { colors: colorsOfComposeUi });
+export const composeUiDocsTheme = copyTheme(docsTheme, {
+  colors: { ...colorsOfComposeUi, brandFront: { light: "#b84a00", dark: "#ffe9da" }, brandBack: "#ff7a1a" },
+});

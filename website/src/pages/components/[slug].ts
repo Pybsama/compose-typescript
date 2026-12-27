@@ -6,7 +6,7 @@ export const staticPaths = () => library.slugsIn("components").map((slug) => ({ 
 
 export const load = ({ params }: LoadContext) => library.articleOf(`/components/${params.slug}`) ?? notFound();
 
-export const meta: PageMetaBuilder<typeof load> = ({ data }) => ({ title: `${data.title} | compose-typescript`, description: data.description });
+export const meta: PageMetaBuilder<typeof load> = ({ data }) => ({ title: `${data.title} | Compose TypeScript`, description: data.description });
 
 const ComponentsPage = ({ data }: PageProps<typeof load>) => ArticlePage(rememberRoute().path, data);
 export default ComponentsPage;

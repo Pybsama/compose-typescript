@@ -6,8 +6,8 @@ import { Text } from "../../shared/text.ts";
 import { Corners, DocsColors, Type, Width } from "../../shared/theme.ts";
 
 export const meta = {
-  title: "Sample projects | compose-typescript",
-  description: "Three projects made with compose-typescript, with pictures and their code: a social network, the website of a car maker, and the back office of two shops.",
+  title: "Sample projects | Compose TypeScript",
+  description: "Three projects made with Compose TypeScript, with pictures and their code: a social network, the website of a car maker, and the back office of two shops.",
 };
 
 interface Picture { file: string; description: string }

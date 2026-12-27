@@ -19,11 +19,11 @@ Button({ onClick: save }, () => Text("Save"));`;
 
 export const load = () => ({
   first: highlight(FIRST, "ts"),
-  start: parseInline("It comes with [compose-typescript](framework:/), so there is nothing else to install. Every component starts with HTML that works before any script runs. An app downloads only the ones that it uses."),
+  start: parseInline("It comes with [Compose TypeScript](framework:/), so there is nothing else to install. Every component starts with HTML that works before any script runs. An app downloads only the ones that it uses."),
 });
 
 export const meta: PageMeta = {
-  title: "Compose UI for compose-typescript, a design system where height says what can be pressed",
+  title: "Compose UI for Compose TypeScript, a design system where height says what can be pressed",
   description: "Components for forms, tables, dates, menus, and media in TypeScript. Every one of them can be changed, for a whole app, a part of a page, or one by one.",
 };
 
@@ -34,7 +34,7 @@ const HomePage = ({ data }: PageProps<typeof load>) => {
   }, () => {
     Text("What you can press stands out", { as: "h1", style: Type.display, modifier: Modifier.widthIn({ max: "44rem" }).css({ "text-wrap": "balance" }) });
     Text(
-      "Compose UI is the design system of compose-typescript. Its look is called Relief: height tells what a thing does, so nobody has to guess what is a button.",
+      "Compose UI is the design system of Compose TypeScript. Its look is called Relief: height tells what a thing does, so nobody has to guess what is a button.",
       { as: "p", style: Type.lead, color: Colors.muted, modifier: Modifier.widthIn({ max: Width.measure }).padding({ top: 18, bottom: 26 }).css({ "text-wrap": "pretty" }) },
     );
     Row({ wrap: true, horizontalArrangement: Arrangement.spacedBy(12) }, () => {

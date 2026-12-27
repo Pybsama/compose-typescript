@@ -2,7 +2,7 @@
 title: Browsers and limits
 description: What was tested, what still has to be checked by a person, and what browsers do not allow.
 ---
-compose-typescript is a prototype. This page says what is known, so that you do not have to find out by yourself.
+Compose TypeScript is a prototype. This page says what is known, so that you do not have to find out by yourself.
 
 ## What was tested
 

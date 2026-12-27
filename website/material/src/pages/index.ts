@@ -20,13 +20,13 @@ Button({ variant: "contained", onClick: save }, () => Typography("Save"));`;
 
 export const load = () => ({
   first: highlight(FIRST, "ts"),
-  start: parseInline("It is a part of [compose-typescript](framework:/), so there is nothing else to install. The HTML is there before any script runs, and an app downloads only the components that it uses."),
+  start: parseInline("It is a part of [Compose TypeScript](framework:/), so there is nothing else to install. The HTML is there before any script runs, and an app downloads only the components that it uses."),
   known: parseInline("Do you know Material UI for React? Names, variants, and default values are the same. [One page](/guide/from-material-ui) says what is called differently."),
 });
 
 export const meta: PageMeta = {
-  title: "Compose Material for compose-typescript, the components of Material Design",
-  description: "App bars, fields, dialogs, tables, dates, and charts of Material Design for compose-typescript, with a theme for light and dark that changes all of them at once.",
+  title: "Compose Material for Compose TypeScript, the components of Material Design",
+  description: "App bars, fields, dialogs, tables, dates, and charts of Material Design for Compose TypeScript, with a theme for light and dark that changes all of them at once.",
 };
 
 const inner = Modifier.fillMaxWidth().css({ "max-width": Width.home, "margin-inline": "auto", "box-sizing": "border-box" });
@@ -62,7 +62,7 @@ const Hero = () => {
     Element("div", { modifier: inner.then(gutters).css({ position: "relative", display: "grid", gap: "40px", "grid-template-columns": "minmax(0, 1fr)", "padding-block": "40px 0" }).md((m) => m.css({ "grid-template-columns": "minmax(0, 1.1fr) minmax(0, 1fr)", gap: "56px", "padding-block": "64px 0" })) }, () => {
       Element("div", { modifier: Modifier.color(Band.content) }, () => {
         Text("Material Design, written like Compose", { as: "h1", style: Type.display, modifier: Modifier.css({ "text-wrap": "balance" }) });
-        Text("Compose Material is a design system for compose-typescript: sheets of paper, clear colors, and an answer to every press. The small app on this page is made with it, and works.", {
+        Text("Compose Material is a design system for Compose TypeScript: sheets of paper, clear colors, and an answer to every press. The small app on this page is made with it, and works.", {
           as: "p", style: Type.lead, color: Band.quiet, modifier: Modifier.padding({ top: 16, bottom: 32 }).widthIn({ max: "32rem" }).css({ "text-wrap": "pretty" }),
         });
         Stack({ direction: "row", spacing: 2, wrap: true }, () => {

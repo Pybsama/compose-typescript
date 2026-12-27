@@ -9,4 +9,4 @@ export const SITE: Site = {
   SmallButton: (p, content) => Button({ size: "small", color: "inherit", ...p }, content),
 };
 
-export const titled = (title: string): string => `${title} | Compose Material for compose-typescript`;
+export const titled = (title: string): string => `${title} | Compose Material for Compose TypeScript`;

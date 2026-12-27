@@ -2,7 +2,7 @@ import { Grid, Modifier } from "compose-typescript";
 import { PageColumn } from "../../shared/article/article-page.ts";
 import { PageTree } from "../layout/page-tree.ts";
 
-export const meta = { title: "All pages | compose-typescript", description: "Every page of the compose-typescript documentation in one list." };
+export const meta = { title: "All pages | Compose TypeScript", description: "Every page of the Compose TypeScript documentation in one list." };
 
 const ContentsPage = () => {
   PageColumn({ title: "All pages", description: "In the order in which they build on each other." }, () => {

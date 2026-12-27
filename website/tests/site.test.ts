@@ -100,7 +100,7 @@ describe("the exported sites", () => {
   });
 
   test.each([
-    ["ui", "Compose UI for compose-typescript", /not affiliated with Google or with Jetpack Compose/g], ["material", "Compose Material for compose-typescript", /Compose Material belongs to neither MUI nor Google/g],
+    ["ui", "Compose UI for Compose TypeScript", /not affiliated with Google or with Jetpack Compose/g], ["material", "Compose Material for Compose TypeScript", /Compose Material belongs to neither MUI nor Google/g],
   ] as const)("%s says whose it is: in every title, and once in the footer", async (site, name, sentence) => {
     const all = [...facts].filter(([path]) => siteOf(path) === site).map(([, page]) => page);
     expect(all.length).toBeGreaterThan(5);

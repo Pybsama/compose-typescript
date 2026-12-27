@@ -45,7 +45,7 @@ const Header = (p: SiteLayoutProps, isMenuOpen: boolean, onOpenMenu: () => void)
   Element("header", {
     modifier: Modifier.fillMaxWidth().height(`calc(${HEADER_HEIGHT}px + env(safe-area-inset-top))`).position("sticky", { top: 0 }).zIndex(40)
       .background(Colors.background).padding({ left: 8, right: 8, top: "env(safe-area-inset-top)" }).md((m) => m.padding({ horizontal: 20 }))
-      .css({ display: "flex", "align-items": "center", gap: "4px", "border-bottom": `1px solid ${Colors.outline}` }).lg((m) => m.css({ gap: "20px" })),
+      .css({ display: "flex", "align-items": "center", gap: "4px", "border-bottom": `1px solid ${Colors.outline}` }).lg((m) => m.css({ gap: "clamp(12px, calc(12px + (100vw - 64rem) * 0.05), 20px)" })),
   }, () => {
     MenuButton(isMenuOpen, onOpenMenu);
     p.wordmark();
@@ -79,7 +79,7 @@ const HeaderLink = ({ href, label, section }: SiteLayoutProps["links"][number]) 
   const isCurrent = section !== undefined && (path === section || path.startsWith(`${section}/`));
   SiteLink({
     href,
-    modifier: Modifier.color(isCurrent ? Colors.primaryText : Colors.onSurface).padding({ horizontal: 10, vertical: 8 }).css({ "text-decoration": "none", "white-space": "nowrap" })
+    modifier: Modifier.color(isCurrent ? Colors.primaryText : Colors.onSurface).padding({ horizontal: 8, vertical: 8 }).css({ "text-decoration": "none", "white-space": "nowrap" })
       .hover((m) => m.color(Colors.primaryText)),
   }, () => Text(label, { style: Type.ui, fontWeight: isCurrent ? 600 : 500 }));
 };
