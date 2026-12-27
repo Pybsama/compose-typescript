@@ -1223,7 +1223,7 @@ type SheetEdge = "top" | "right" | "bottom" | "left"
 type SheetValue = "hidden" | "partial" | "expanded"
 type Sides: horizontal?: Size; vertical?: Size; top?: Size; right?: Size; bottom?: Size; left?: Size
 type SingleChoice: value: Id | null; onValueChange: (id: Id | null, option: T | null) => void
-type SiteConfig: name: string; url?: string; image?: string
+type SiteConfig: name: string; url?: string; image?: string; ogLocales?: Record<string, string>
 type Size = number | string
 type SizeTransform: animationSpec?; clip?: boolean
 type SliderEnd = "start" | "end"
