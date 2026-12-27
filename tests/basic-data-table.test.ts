@@ -85,6 +85,11 @@ describe("BasicDataTable", () => {
     expect([names().length, table.paging!.pageSize]).toEqual([20, 20]);
   });
 
+  it("has the first offered page size in exported HTML already", () => {
+    box.innerHTML = renderToString(() => BasicDataTable(props({ rows: make(30), pagination: { pageSizes: [10, 25, 50] } }))).html;
+    expect(names()).toHaveLength(10);
+  });
+
   it("gives its tools everything they need, and follows what they do", () => {
     let table!: DataTableScope<Order>;
     show({
