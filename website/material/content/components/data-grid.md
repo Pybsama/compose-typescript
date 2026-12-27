@@ -12,7 +12,7 @@ For data that people work with. It stays a real table for screen readers. For ro
 - `filter` puts a column into the panel with the filters: "text", "choice", "range", "boolean", or a field of your own.
 - `showToolbar` shows the buttons above, but only those that have something to do. `exportFileName` adds the one that downloads a CSV file.
 - Below 600 px every row is a card. `cardsBelow` is that width, and `false` never does it.
-- A page has 20 rows, unless `rememberDataTableState({ initialPageSize })` says otherwise.
+- A page begins with the first of the `pageSizes`, or with 20 rows when none are offered. `rememberDataTableState({ initialPageSize })` says otherwise.
 - Keep `columns` in `remember()`. New objects on every run would make every row run again.
 
 Without `pagination` all rows are below each other. From 100 rows on, only those near the screen are on the page.

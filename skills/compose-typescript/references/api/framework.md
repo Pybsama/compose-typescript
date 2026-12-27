@@ -397,7 +397,7 @@ DataTableState.isShowing(view): boolean
 DataTableState.isShowing view: name?: string; search?: string; filters?: Readonly<Record<string, unknown>>; sort?: readonly SortOrder[]; groupBy?: string | null; order?: readonly string[]; pins?: ColumnPins; hidden?: Readonly<Record<string, boolean>>; widths?: Readonly<Record<string, number>>
 DataTableState.isShowing view: density?: "comfortable" | "compact"
 DataTableState.meet(known)
-DataTableState.meet known: columns: readonly DataColumn<any>[]; sorting: { sort: readonly SortOrder[]; onSort: (sort: readonly SortOrder[]) => void } | null
+DataTableState.meet known: columns: readonly DataColumn<any>[]; sorting: { sort: readonly SortOrder[]; onSort: (sort: readonly SortOrder[]) => void } | null; pageSizes?: readonly number[]
 DataTableState.tellSort()
 DataTableState.loadSetup()
 DataTableState.toggleRow(key: LazyItemKey, on: boolean, known: readonly LazyItemKey[], isRange?: boolean)
