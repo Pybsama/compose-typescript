@@ -88,7 +88,7 @@ export const rememberTable = <T>(given: BasicDataTableProps<T>, state: DataTable
   const server = isServerPaging(pagination) ? pagination : null;
   const { onSortChange } = server ?? {};
   state.meet({
-    columns: given.columns, sorting: onSortChange ? { sort: server!.sort ? [server!.sort] : [], onSort: (next) => onSortChange(next.at(-1) ?? null) } : null,
+    columns: given.columns, pageSizes: server ? undefined : pagination?.pageSizes, sorting: onSortChange ? { sort: server!.sort ? [server!.sort] : [], onSort: (next) => onSortChange(next.at(-1) ?? null) } : null,
   });
   const columns = remember(given.columns, state.order, state.pins, () => arrangeColumns(given.columns, state.order, state.pins));
   const p = columns === given.columns ? given : { ...given, columns };
