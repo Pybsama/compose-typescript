@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Repaired
 
+- Screen readers now have a heading for the column of row details buttons. Set `labels.detailsHeader` to give it a name, or the table uses `labels.details` with its caption.
 - A data table with local paging and offered page sizes that do not include 20, such as `[10, 25, 50]`, began with 20 rows. It now begins with the first offered size, unless `initialPageSize` was given.
 - A test of an app could fail with `window is not defined` when it ended right after a drag or a long press.
 - Only pages in `en` and `id` had an `og:locale`. A language with a country, such as `pt-BR`, has one now, and `site: { ogLocales: { ja: "ja_JP" } }` names it for the others.

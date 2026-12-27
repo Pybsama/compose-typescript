@@ -513,9 +513,9 @@ LocalDataTableLabels: madeAt, isStatic, current
 LocalDataTableLabels.provides(value): ProvidedValue
 LocalDataTableLabels.provides value: loading?: string; retry?: string; search?: string; results?: (count: number) => string; noMatches?: string; filters?: string; clearFilters?: string; minimum?: string; maximum?: string; any?: string; yes?: string; no?: string; view?: string; columns?: string
 LocalDataTableLabels.provides value: density?: string; comfortable?: string; compact?: string; export?: string; sortBy?: string; ascending?: (column: string) => string; descending?: (column: string) => string; selectRow?: (row: string) => string; selectPage?: string
-LocalDataTableLabels.provides value: selectAll?: (count: number) => string; selected?: (count: number) => string; clearSelection?: string; copy?: string; copied?: string; details?: (row: string) => string; resize?: (column: string) => string; columnMenu?: (column: string) => string
-LocalDataTableLabels.provides value: moveToStart?: string; moveToEnd?: string; columnMoved?: (column: string, position: number, count: number) => string; pinToStart?: string; pinToEnd?: string; unpin?: string; hideColumn?: string; groupBy?: string; ungroup?: string
-LocalDataTableLabels.provides value: groupCount?: (count: number) => string
+LocalDataTableLabels.provides value: selectAll?: (count: number) => string; selected?: (count: number) => string; clearSelection?: string; copy?: string; copied?: string; details?: (row: string) => string; detailsHeader?: string; resize?: (column: string) => string
+LocalDataTableLabels.provides value: columnMenu?: (column: string) => string; moveToStart?: string; moveToEnd?: string; columnMoved?: (column: string, position: number, count: number) => string; pinToStart?: string; pinToEnd?: string; unpin?: string; hideColumn?: string; groupBy?: string
+LocalDataTableLabels.provides value: ungroup?: string; groupCount?: (count: number) => string
 LocalRouter: madeAt, isStatic, current
 LocalRouter.provides(value: T): ProvidedValue
 LocalSelectLabels: madeAt, isStatic, current
@@ -1026,7 +1026,7 @@ type DataTableGroup: text: string; rows: readonly T[]; isClosed: boolean
 type DataTableHeader: column: DataColumn<T>; canSort: boolean; sorted: "ascending" | "descending" | null; position: number | null; name: () => void
 type DataTableLabels: loading: string; retry: string; search: string; results: (count: number) => string; noMatches: string; filters: string; clearFilters: string; minimum: string; maximum: string; any: string; yes: string; no: string; view: string; columns: string; density: string
 type DataTableLabels: comfortable: string; compact: string; export: string; sortBy: string; ascending: (column: string) => string; descending: (column: string) => string; selectRow: (row: string) => string; selectPage: string; selectAll: (count: number) => string; selected: (count: number) => string
-type DataTableLabels: clearSelection: string; copy: string; copied: string; details: (row: string) => string; resize: (column: string) => string; columnMenu?: (column: string) => string; moveToStart?: string; moveToEnd?: string
+type DataTableLabels: clearSelection: string; copy: string; copied: string; details: (row: string) => string; resize: (column: string) => string; detailsHeader?: string; columnMenu?: (column: string) => string; moveToStart?: string; moveToEnd?: string
 type DataTableLabels: columnMoved?: (column: string, position: number, count: number) => string; pinToStart?: string; pinToEnd?: string; unpin?: string; hideColumn?: string; groupBy?: string; ungroup?: string; groupCount?: (count: number) => string
 type DataTablePaging: page: number; pageSize: number; totalItems: number; labels?: ServerPaging["labels"]; hrefFor?: (page: number) => string; onPageChange?: (page: number) => void; pageSizes?: readonly number[]; onPageSizeChange?: (pageSize: number) => void; siblings?: number
 type DataTableQuery: search: string; filters: Record<string, unknown>; sort: readonly SortOrder[]
