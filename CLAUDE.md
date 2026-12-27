@@ -1,7 +1,7 @@
 # compose-typescript
 
 A TypeScript web framework in the style of Jetpack Compose and Kobweb. It outputs HTML and CSS (DOM), not canvas or Wasm.
-Status: prototype. Usage is in `README.md`, the plan per phase in `docs/roadmap.md`.
+Status: prototype. Usage is in `README.md`, what comes next in `docs/roadmap.md`.
 
 Use bun, not npm. Before calling a change done: `bun run typecheck && bun run test`, then the tests of the apps that link it.
 
