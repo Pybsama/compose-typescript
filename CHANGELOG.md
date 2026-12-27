@@ -4,6 +4,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ## Next
 
+### Added
+
+- A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
+
 ### Repaired
 
 - A data table with local paging and offered page sizes that do not include 20, such as `[10, 25, 50]`, began with 20 rows. It now begins with the first offered size, unless `initialPageSize` was given.
