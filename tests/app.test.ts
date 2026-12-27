@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Column, Element, Link, LocalRouter, createApp, createStringResources, notFound, rememberLocale, type Content, type PageProps,
+  Column, Element, Link, LocalRouter, createApp, createStringResources, notFound, rememberLocale, type AppOptions, type Content, type PageProps,
 } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { formatString } from "../src/i18n/string-resources.ts";
@@ -48,11 +48,11 @@ describe("strings.json", () => {
 });
 
 describe("exporting pages", () => {
-  const server = () => {
+  const server = (changes: Partial<AppOptions<{ footer: string }>> = {}) => {
     const doc = globalThis.document;
     // @ts-expect-error createApp treats a missing document as the server
     delete globalThis.document;
-    try { return createApp(options); } finally { globalThis.document = doc; }
+    try { return createApp({ ...options, ...changes }); } finally { globalThis.document = doc; }
   };
 
   it("lists all pages in all languages", async () => {
@@ -70,6 +70,21 @@ describe("exporting pages", () => {
     expect(page.head).toContain('property="og:image" content="https://example.test/og.png"');
     expect(page.head).toContain('"name":"a-en\\u003c/script>"');
     expect(page.head).not.toContain("a-en</script>");
+  });
+
+  it("names the language and the country of a page for sites that show it", async () => {
+    const ogLocales = { ja: "ja_JP", "en-GB": "en_US" };
+    const locales = ["id", "en", "pt-BR", "zh-Hant-TW", "ja", "en-GB", "fr", "es-419"];
+    const app = server({ i18n: { locales }, site: { ...options.site, ogLocales } });
+    const found: Record<string, string | undefined> = {};
+    for (const locale of locales) {
+      const path = locale === "id" ? "/" : `/${locale}`;
+      const { head } = await app.renderPage(path, await app.loadPayload(path));
+      found[locale] = /property="og:locale" content="([^"]*)"/.exec(head)?.[1];
+    }
+    expect(found).toEqual({
+      id: "id_ID", en: "en_US", "pt-BR": "pt_BR", "zh-Hant-TW": "zh_TW", ja: "ja_JP", "en-GB": "en_US", fr: undefined, "es-419": undefined,
+    });
   });
 
   it("notFound() becomes a 404 page that is not indexed", async () => {
