@@ -16,7 +16,7 @@ export interface DataTableStateOptions {
   /** Remembers the order, widths, pinned and hidden columns, and the density on this device under this name. */
   storageKey?: string;
   initialSort?: readonly SortOrder[];
-  /** For local paging. Defaults to 20. */
+  /** For local paging. Without it, the first of the offered page sizes, or 20 when none are offered. */
   initialPageSize?: number;
   initialDensity?: TableDensity;
   /** Column id. Rows with the same value are together, below a head with their number and the sums. */
@@ -44,6 +44,8 @@ interface Known {
   columns: readonly DataColumn<any>[];
   /** When the app keeps the order of the rows itself, as with a server. */
   sorting: { sort: readonly SortOrder[]; onSort: (sort: readonly SortOrder[]) => void } | null;
+  /** Sizes the table offers for local paging, if any. */
+  pageSizes?: readonly number[];
 }
 
 const STORAGE = "compose-typescript:table:";
@@ -79,11 +81,14 @@ export class DataTableState {
   private early: DataTableView | null = null;
   /** For a server, once the table is on the page. */
   private wantedSort: readonly SortOrder[] | null = null;
+  /** Whether a page size was given or chosen, so the table does not replace it with an offered one. */
+  private pageSizeGiven: boolean;
 
-  constructor({ storageKey, initialSort = [], initialPageSize = 20, initialDensity = "comfortable", initialGroupBy = null, initialView }: DataTableStateOptions = {}) {
+  constructor({ storageKey, initialSort = [], initialPageSize, initialDensity = "comfortable", initialGroupBy = null, initialView }: DataTableStateOptions = {}) {
     this.storageKey = storageKey;
     const { search = "", filters = {}, sort = initialSort, groupBy = initialGroupBy, widths = {}, hidden = {}, order = [], pins = {}, density = initialDensity } = readView(initialView, null);
-    this.visit = mutableStateOf<Visit>({ search, filters, sort, page: 1, pageSize: initialPageSize, groupBy });
+    this.pageSizeGiven = initialPageSize !== undefined;
+    this.visit = mutableStateOf<Visit>({ search, filters, sort, page: 1, pageSize: initialPageSize ?? 20, groupBy });
     this.setup = mutableStateOf<Setup>({ widths, hidden, order, pins, density });
     if (!initialView) return;
     this.early = initialView;
@@ -109,6 +114,7 @@ export class DataTableState {
   setPage(page: number): void { this.change({ page }); }
   /** Keeps the first row that was visible on the page. */
   setPageSize(pageSize: number): void {
+    this.pageSizeGiven = true;
     this.change({ pageSize, page: Math.floor(((this.page - 1) * this.pageSize) / pageSize) + 1 });
   }
   /** Column id, or null. Only for rows that are all here. */
@@ -189,6 +195,8 @@ export class DataTableState {
       this.setup.value = { ...this.setup.value, ...(Object.fromEntries(Object.entries({ widths, hidden, order, pins, density }).filter(([, value]) => value !== undefined)) as Partial<Setup>) };
     }
     this.known = known;
+    // Without a given size, begin with the first one the table offers, not with a size nobody offered.
+    if (!this.pageSizeGiven && known.pageSizes?.length && !known.pageSizes.includes(this.pageSize)) this.change({ pageSize: known.pageSizes[0], page: 1 });
     // As text, because `columns` can be a new array on every run.
     this.met.value = known.columns.map((c) => `${c.id} ${c.pin} ${c.initiallyHidden}`).join() + JSON.stringify(known.sorting?.sort);
     this.renameColumns();
@@ -247,6 +255,7 @@ export class DataTableState {
 
   save(): Visit { return this.visit.value; }
   load(visit: Visit): this {
+    this.pageSizeGiven = true;
     this.visit.value = visit;
     if (this.early) this.early = { ...this.early, search: undefined, filters: undefined, sort: undefined, groupBy: undefined };
     this.wantedSort = null;

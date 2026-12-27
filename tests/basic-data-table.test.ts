@@ -75,6 +75,16 @@ describe("BasicDataTable", () => {
     expect(state.sort).toEqual([{ column: "total", descending: true }, { column: "status", descending: false }]);
   });
 
+  it("starts with the first page size that is offered, unless one was given", () => {
+    let table!: DataTableScope<Order>;
+    const pages = ({ paging }: DataTableScope<Order>) => BasicText(`Size ${paging!.pageSize}`);
+    show({ rows: make(30), pagination: { pageSizes: [10, 25, 50] }, toolbar: (scope) => { table = scope; }, pages });
+    expect([names().length, table.paging!.pageSize, box.textContent!.includes("Size 10")]).toEqual([10, 10, true]);
+    app?.dispose();
+    show({ rows: make(30), pagination: { pageSizes: [10, 25, 50] }, state: new DataTableState({ initialPageSize: 20 }), toolbar: (scope) => { table = scope; }, pages });
+    expect([names().length, table.paging!.pageSize]).toEqual([20, 20]);
+  });
+
   it("gives its tools everything they need, and follows what they do", () => {
     let table!: DataTableScope<Order>;
     show({
