@@ -362,6 +362,10 @@ describe("DataGrid", () => {
   it("has the size of its pages among the choices, whatever they are", () => {
     show(() => grid({ pagination: { pageSizes: [2, 5] } }));
     click(all("[data-m-grid] [role=combobox]").at(-1)!);
+    expect(all("[role=option]").map((option) => option.textContent)).toEqual(["2", "5"]);
+    disposeAll();
+    show(() => grid({ pagination: { pageSizes: [2, 5] }, state: new DataTableState({ initialPageSize: 20 }) }));
+    click(all("[data-m-grid] [role=combobox]").at(-1)!);
     expect(all("[role=option]").map((option) => option.textContent)).toEqual(["2", "5", "20"]);
   });
   it("groups rows with their sums, and opens what is known about one", () => {
