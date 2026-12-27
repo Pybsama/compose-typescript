@@ -1,6 +1,6 @@
-import { BasicPagination, CompositionLocalProvider, key, Modifier, pageSlots, type PageStep, type WithModifier } from "../../framework.ts";
+import { BasicPagination, CompositionLocalProvider, key, Modifier, pageSlots, widgetCss, type ModifierChain, type PageStep, type WithModifier } from "../../framework.ts";
 import { lookFor, provideLooks } from "../look/customize.ts";
-import { LocalItems, PaginationItem, type PaginationItemDefaults } from "./pagination-item.ts";
+import { LocalItems, pageItemWidth, PaginationItem, type PaginationItemDefaults } from "./pagination-item.ts";
 
 export type { PageStep } from "../../framework.ts";
 /** Says for people who cannot see it what a number or an arrow does. */
@@ -9,7 +9,7 @@ const ENGLISH: PageLabel = (to, isSelected) => (typeof to === "number" ? `${isSe
 
 /** What the items look like can be said here for all of them. */
 export interface PaginationDefaults extends PaginationItemDefaults {
-  /** How many pages there are on both sides of the one that is open. Default: 1 */
+  /** Numbers on both sides of the open page. By default one, or none when the row is narrow. */
   siblingCount?: number;
   /** How many there are at both ends. Default: 1 */
   boundaryCount?: number;
@@ -43,6 +43,21 @@ export interface PaginationProps extends WithModifier, PaginationDefaults {
 }
 export type PaginationPlace = number | PageStep | "gap";
 
+const LIST = Modifier.css({ "flex-wrap": "wrap", padding: "0", margin: "0", "list-style": "none" });
+const NARROW = Modifier.attr("data-m-page-only", "narrow");
+const WIDE = Modifier.attr("data-m-page-only", "wide");
+
+// Keep the links and the open page in one list, also before the script loads.
+const responsiveList = (width: number): ModifierChain => {
+  const list = `[data-m-pages="${width}"]`;
+  widgetCss(`material-pages-${width}`, [
+    `${list}{container:m-pages/inline-size;contain-intrinsic-inline-size:${width}px}`,
+    `${list}>[data-m-page-only=narrow]{display:none}`,
+    `@container m-pages (width < ${width}px){${list}>[data-m-page-only=wide]{display:none}${list}>[data-m-page-only=narrow]{display:list-item}}`,
+  ])();
+  return LIST.attr("data-m-pages", String(width));
+};
+
 /**
  * The pages of a list: `Pagination({ page: page.value, count: 10, onPageChange: (next) => { page.value = next; } })`. With content it
  * draws every place itself, for other icons for example:
@@ -54,17 +69,27 @@ export const Pagination = (props: PaginationProps, content: (to: PaginationPlace
   const { page, count, enabled = true, pageLabel = ENGLISH, variant, shape, size, color, disableRipple, textStyle, contentPadding, colors, parts } = p;
   const pageCount = Math.max(1, count);
   const open = Math.min(pageCount, Math.max(1, page));
-  const place = (to: PaginationPlace, name: PaginationPlace | string = to) => key(name, () => content(to));
+  const boundaries = p.boundaryCount ?? 1;
+  const slots = pageSlots(open, pageCount, p.siblingCount, boundaries);
+  const compact = p.siblingCount === undefined ? pageSlots(open, pageCount, 0, boundaries) : slots;
+  const narrow = compact.length < slots.length ? compact : undefined;
+  const arrows = [p.showFirstButton, !p.hidePrevButton, !p.hideNextButton, p.showLastButton].filter(Boolean).length;
+  const place = (to: PaginationPlace, name: string | number = to, itemModifier?: ModifierChain) => key(name, () => {
+    CompositionLocalProvider([LocalItems.provides({ page: open, enabled, labelOf: pageLabel, itemModifier })], () => content(to));
+  });
   BasicPagination({
     label: p.contentDescription ?? "pagination navigation", page: open, pageCount, onPageChange: p.onPageChange, hrefFor: p.hrefFor, enabled, modifier: p.modifier,
-    listModifier: Modifier.css({ "flex-wrap": "wrap", padding: "0", margin: "0", "list-style": "none" }),
-  }, () => CompositionLocalProvider([LocalItems.provides({ page: open, enabled, labelOf: pageLabel })], () => {
-    provideLooks({ paginationItem: { variant, shape, size, color, disableRipple, textStyle, contentPadding, colors, parts } }, () => {
-      if (p.showFirstButton) place("first");
-      if (!p.hidePrevButton) place("previous");
-      pageSlots(open, pageCount, p.siblingCount, p.boundaryCount).forEach((slot, i) => place(slot, slot === "gap" ? `gap ${i}` : slot));
-      if (!p.hideNextButton) place("next");
-      if (p.showLastButton) place("last");
+    listModifier: narrow ? responsiveList((slots.length + arrows) * pageItemWidth(size)) : LIST,
+  }, () => provideLooks({ paginationItem: { variant, shape, size, color, disableRipple, textStyle, contentPadding, colors, parts } }, () => {
+    if (p.showFirstButton) place("first");
+    if (!p.hidePrevButton) place("previous");
+    slots.forEach((slot, i) => {
+      // When numbers disappear, a new gap may be needed next to either end.
+      if (i === boundaries && narrow?.[i] === "gap" && slot !== "gap") place("gap", "start gap", NARROW);
+      place(slot, slot === "gap" ? `gap ${i}` : slot, narrow && !narrow.includes(slot) ? WIDE : undefined);
+      if (i === slots.length - boundaries - 1 && narrow?.at(-boundaries - 1) === "gap" && slot !== "gap") place("gap", "end gap", NARROW);
     });
+    if (!p.hideNextButton) place("next");
+    if (p.showLastButton) place("last");
   }));
 };

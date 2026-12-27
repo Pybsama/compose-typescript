@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Box, CompositionLocalProvider, contextMenuItem, Element, flushSync, key, LocalRouter, Modifier, mutableStateOf } from "../src/framework.ts";
+import { Box, CompositionLocalProvider, contextMenuItem, Element, flushSync, key, LocalRouter, Modifier, mutableStateOf, pageSlots } from "../src/framework.ts";
 import {
   AppBar, BottomNavigation, BottomNavigationAction, Breadcrumbs, ContextMenu, Divider, Drawer, MaterialTheme, Menu, Menubar, MenubarItem, MenubarMenu, MenuCheckboxItem, MenuGroup, MenuItem, MenuList,
   MenuRadioItem, MobileStepper, Modal, Pagination, PaginationItem, Popover, Scaffold, SpeedDial, SpeedDialAction, SpeedDialIcon, StepButton, StepContent, StepIcon, StepLabel, Stepper, SubMenu, SvgIcon, Tab, TabContext,
@@ -328,6 +328,30 @@ describe("Pagination", () => {
     expect(go).toHaveBeenCalledTimes(2);
     expect([...box.querySelectorAll("button")].every((x) => x.getAttribute("aria-disabled") === "true")).toBe(true);
     expect(render(() => Pagination({ page: 2, count: 3, hrefFor: (page) => `/list/${page}` })).html.match(/href="[^"]*"/g)).toHaveLength(5);
+  });
+
+  it("leaves the same page links in the HTML and needs fewer of them in a narrow place", () => {
+    for (const [count, boundaryCount] of [[6, 1], [7, 1], [12, 1], [12, 0], [12, 2]] as const) {
+      for (let page = 1; page <= count; page++) {
+        const { html, css } = render(() => Pagination({ page, count, boundaryCount, hrefFor: (n) => `/list/${n}`, hidePrevButton: true, hideNextButton: true }));
+        const list = document.createElement("div");
+        list.innerHTML = html;
+        const places = (hide: string) => [...list.querySelectorAll(`li:not([data-m-page-only="${hide}"])`)]
+          .map((li) => li.hasAttribute("aria-hidden") ? "gap" : Number(li.textContent));
+        expect(places("narrow")).toEqual(pageSlots(page, count, 1, boundaryCount));
+        expect(places("wide")).toEqual(pageSlots(page, count, 0, boundaryCount));
+        expect(list.querySelectorAll("a")).toHaveLength(pageSlots(page, count, 1, boundaryCount).filter((slot) => slot !== "gap").length);
+        expect(list.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+        expect(css).toContain("@container m-pages");
+      }
+    }
+  });
+
+  it("leaves an explicit sibling count alone, also from the theme", () => {
+    for (const siblingCount of [0, 1, 2]) {
+      const { html } = render(() => MaterialTheme({ components: { pagination: { siblingCount } } }, () => Pagination({ page: 5, count: 20 })));
+      expect(html).not.toContain("data-m-page-only");
+    }
   });
 
   it("draws other things in its places, and round or other corners", () => {
