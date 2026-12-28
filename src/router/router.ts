@@ -224,6 +224,9 @@ export class Router {
     void this.sync(true);
   }
 
+  /** Gets the data of this page again, for example after somebody has signed in. What was typed and where the page is scrolled to stay. */
+  refresh(): Promise<void> { return this.showResult(); }
+
   /** After a form was sent: goes where the action says, or shows this page with its new data. Nothing scrolls then, and all else on it stays. */
   async showResult(redirect?: string): Promise<void> {
     // It may have changed what was fetched ahead.

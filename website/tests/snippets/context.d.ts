@@ -10,6 +10,25 @@ declare module "*/data/projects.ts" {
 declare module "*/data/products.ts" {
   export const listProducts: () => Promise<{ slug: string; changedAt: string }[]>;
 }
+declare module "*/server/database.ts" {
+  export const sessionStore: import("compose-typescript/server").SessionStore;
+}
+declare module "*/database.ts" {
+  export const sessionStore: import("compose-typescript/server").SessionStore;
+}
+declare module "*/connection.ts" {
+  export const database: { query: (sql: string) => { get: (...values: unknown[]) => any; run: (...values: unknown[]) => void } };
+}
+declare module "*/server/accounts.ts" {
+  type Passkey = import("compose-typescript/server").StoredPasskey;
+  export const accounts: {
+    check: (email: string, password: string) => Promise<{ id: string } | null>; find: (id: string) => Promise<{ id: string; name: string } | null>;
+    findPasskey: (id: string) => Promise<Passkey | null>; passkeysOf: (userId: string) => Promise<Passkey[]>; addPasskey: (passkey: Passkey) => Promise<void>; setPasskeyCounter: (id: string, counter: number) => Promise<void>;
+  };
+}
+declare module "*/server/auth.ts" {
+  export const sessions: import("compose-typescript/server").Sessions<{ userId: string }>;
+}
 declare module "*/server/notes.ts" {
   interface Note { text: string }
   export const notes: { find: (id: string) => Promise<Note | null>; save: (id: string, note: Note) => Promise<Note>; remove: (id: string) => Promise<void> };

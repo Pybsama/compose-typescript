@@ -6,3 +6,5 @@ export { createRateLimiter, rateLimit, type RateLimiter, type RateLimitMiddlewar
 export { contentSecurityPolicy, type PolicySources } from "./content-security-policy.ts";
 export { ScriptNonce } from "../router/request-values.ts";
 export type { RequestValue } from "../router/request-values.ts";
+export { createMemorySessionStore, createSessions, type Sessions, type SessionOptions, type SessionStore, type StoredSession } from "./sessions.ts";
+export { passkeyRoute, type PasskeyOptions, type PasskeyUser, type StoredPasskey } from "./passkeys.ts";

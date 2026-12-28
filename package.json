@@ -113,6 +113,10 @@
       "types": "./types/storage/index.d.ts",
       "default": "./src/storage/index.ts"
     },
+    "./passkeys": {
+      "types": "./types/passkeys/index.d.ts",
+      "default": "./src/passkeys/index.ts"
+    },
     "./server": {
       "types": "./types/server/index.d.ts",
       "default": "./src/server/index.ts"

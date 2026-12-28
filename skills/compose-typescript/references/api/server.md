@@ -6,9 +6,12 @@
 ScriptNonce.initial(): string
 apiRoute(methods: ApiMethods, options?: { crossSite?: boolean; maxBytes?: number }): ApiRoute
 contentSecurityPolicy(sources?: PolicySources): Middleware
+createMemorySessionStore(): SessionStore
 createRateLimiter(options: { max: number; perSeconds: number }): RateLimiter
 createServer(options: { api?: Record<string, unknown>; middleware?: readonly Middleware[] }): ComposeServer
+createSessions(options: { store: SessionStore; maxAgeSeconds?: number; name?: string }): Sessions<T>
 middleware(options?: { on?: string | readonly string[] }, run: MiddlewareHandler): Middleware
+passkeyRoute(options: PasskeyOptions): ApiRoute
 rateLimit(options): Middleware
 rateLimit options: max: number; perSeconds: number; methods?: readonly string[]; on?: string | readonly string[]
 requestValueOf(initial: () => T): RequestValue<T>
@@ -27,11 +30,19 @@ type Middleware: on: readonly string[] | null; run: MiddlewareHandler
 type MiddlewareContext: path: string; kind: "page" | "api"; set: <T>(value: RequestValue<T>, next: T) => void; signal: AbortSignal; request: Request; cookies: Cookies; get: <T>(value: RequestValue<T>) => T; clientAddress: string | null
 type MiddlewareHandler = (context: MiddlewareContext, next: () => Promise<Response>) => Response | Promise<Response>
 type MiddlewareOptions: on?: string | readonly string[]
+type PasskeyOptions: site: string; store: SessionStore; domain?: string; find(id: string): StoredPasskey | null | Promise<StoredPasskey | null>; list(userId: string): StoredPasskey[] | Promise<StoredPasskey[]>; save(passkey: StoredPasskey): void | Promise<void>
+type PasskeyOptions: setCounter(id: string, counter: number): void | Promise<void>; currentUser(context: ApiContext): PasskeyUser | null | Promise<PasskeyUser | null>; onSignIn(context: ApiContext, userId: string): void | Promise<void>
+type PasskeyUser: id: string; name: string; displayName?: string
 type PolicySources = Record<string, readonly string[]>
 type RateLimitOptions: max: number; perSeconds: number
 type RateLimiter: take(visitor: string | null): number
 type RequestValue: initial: () => T
 type ServerOptions: api?: Record<string, unknown>; middleware?: readonly Middleware[]
+type SessionOptions: store: SessionStore; maxAgeSeconds?: number; name?: string
+type SessionStore: read(key: string): StoredSession | null | Promise<StoredSession | null>; write(key: string, session: StoredSession): void | Promise<void>; delete(key: string): void | Promise<void>
+type Sessions: readonly middleware: Middleware; readonly current: RequestValue<T | null>; start(context: SessionContext, data: T): Promise<void>; end(context: SessionContext): Promise<void>
+type StoredPasskey: id: string; userId: string; publicKey: string; algorithm: number; counter: number
+type StoredSession: data: unknown; expiresAt: number
 ```
 
 Types of options that are written out above: RateLimitMiddlewareOptions

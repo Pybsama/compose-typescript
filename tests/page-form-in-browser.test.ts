@@ -128,6 +128,15 @@ describe("rememberPageForm", () => {
     expect(JSON.stringify(router.entries.saveable.performSave())).not.toContain("Ana");
   });
 
+  it("router.refresh() gets the data again, and keeps what was typed", async () => {
+    show({ status: 200, data: "old" });
+    form.set("name", "typed");
+    fetched.mockResolvedValueOnce({ status: 200, data: "new" });
+    await router.refresh();
+    await settle();
+    expect([document.querySelector("h1")!.textContent, form.values.name]).toEqual(["data new", "typed"]);
+  });
+
   it("says so when the form does not arrive, and keeps what was typed", async () => {
     show({ status: 200, data: "" }, "That did not work.");
     form.set("name", "x");

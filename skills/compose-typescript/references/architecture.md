@@ -90,6 +90,7 @@ API routes and middleware begin in `src/server.ts`: `export default createServer
 - `middleware({ on: "/account/**" }, async ({ cookies, set }, next) => { ...; return next(); })` runs before pages with `rendering = "server"` and before routes. It cannot protect exported pages, and the build fails when it should.
 - `const CurrentUser = requestValueOf<User | null>(() => null)` is set in middleware with `set(CurrentUser, user)` and read with `get(CurrentUser)` in `load()`, actions, and routes.
 - `rateLimit({ on, max, perSeconds })` and `contentSecurityPolicy({ "connect-src": [...] })` are middleware. `createRateLimiter({ max, perSeconds }).take(clientAddress)` is for one action. Behind a proxy: `TRUST_PROXY=1`.
+- Signing in: `createSessions<{ userId: string }>({ store })`, with `sessions.middleware` in `createServer()`, `sessions.start(context, data)`, `sessions.end(context)`, and `get(sessions.current)`. `createMemorySessionStore()` is only for trying out. Passkeys: `passkeyRoute({ ... })` as the default export of `src/api/passkeys.ts`, and `addPasskey()` and `signInWithPasskey()` from `compose-typescript/passkeys`. Never write your own check of a signature.
 - Code for the server goes into `src/server/`, `src/api/`, and `src/server.ts`. It never gets into the browser, and the build fails when a composable uses it.
 
 No server yet? Vite can answer in its place: `plugins: [composeTs(), { name: "api", configureServer: (server) => { server.middlewares.use("/api/orders", (request, response) => { ... }) } }]` in `vite.config.ts`. It is gone in the build.
