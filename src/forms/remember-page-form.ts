@@ -3,20 +3,30 @@ import type { ActionAnswer } from "../router/page.ts";
 import { rememberCoroutineScope } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
 import { withObserver } from "../runtime/state.ts";
+import { rememberSaveable } from "../saveable/remember-saveable.ts";
+import type { Saver } from "../saveable/saver.ts";
 import type { PageFormDefinition } from "./form-action.ts";
-import type { FormOptions, SubmitResult } from "./form-options.ts";
+import type { FormOptions, SavedForm, SubmitResult } from "./form-options.ts";
 import type { FormMessage } from "./form-rules.ts";
 import { FormState } from "./form-state.ts";
+import { withoutSecrets } from "./without-secrets.ts";
 import { toFormData } from "./sent-values.ts";
 
 export interface PageFormOptions extends Pick<FormOptions<unknown>, "showErrors" | "errorSummary"> {
   /** Shown as `form.error` when the form did not reach the server, or the server failed. Without it, the error goes to `onError` of the app. */
   failed?: FormMessage;
+  /**
+   * Keeps what people typed through a reload, and for when they come back with the back button, until the form was sent. Not the fields in
+   * `except` of the definition, nor those with "password" in their name.
+   */
+  saveable?: boolean;
 }
 /** A FormState whose values go to an action of the page. */
 export class PageForm<T, Out = T> extends FormState<T, Out> {
   /** Internal: what is left to do once the form counts as sent. */
   afterwards: (() => void) | null = null;
+  /** Internal: the server has it, so nothing of it is worth keeping. */
+  isDone = false;
   constructor(options: FormOptions<T, Out>, /** Its name in `actions`. */ readonly action: string) { super(options); }
 
   override async submit(): Promise<boolean> {
@@ -53,7 +63,15 @@ export const rememberPageForm = <T, Out = T>(action: string, definition: PageFor
   Object.assign(latest, { definition, options });
   const { initial, rules, schema } = definition;
 
-  const form = remember(action, () => {
+  const saver: Saver<PageForm<T, Out>, SavedForm<any>> = {
+    save: (form) => {
+      if (!options.saveable || form.isDone) return undefined;
+      const { values, touched } = form.save();
+      return { values: withoutSecrets(values, initial, new Set<string>(definition.except)), touched };
+    },
+    restore: (saved) => (options.saveable ? new PageForm<T, Out>({ initial, scope }, action).load(saved) : undefined),
+  };
+  const form = rememberSaveable(action, () => {
     const made: PageForm<T, Out> = new PageForm<T, Out>({
       initial, scope,
       onSubmit: async (_, { signal }): Promise<SubmitResult | undefined> => {
@@ -71,7 +89,7 @@ export const rememberPageForm = <T, Out = T>(action: string, definition: PageFor
       made.setErrors(posted.errors);
     }
     return made;
-  });
+  }, { saver });
   form.updateOptions({ rules, schema, showErrors: options.showErrors, errorSummary: options.errorSummary });
   return form;
 };
@@ -82,6 +100,7 @@ const sendTo = async <T, Out>(router: Router, form: PageForm<T, Out>, initial: (
   if (answer.errors) return { errors: answer.errors };
   // Nothing is unsaved anymore, so nobody has to ask before the page changes.
   form.markSaved();
+  form.isDone = Boolean(answer.redirect);
   await router.showResult(answer.redirect);
   if (!answer.redirect && !signal.aborted) form.afterwards = () => form.reset(initial());
   return undefined;

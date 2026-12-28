@@ -106,6 +106,28 @@ describe("rememberPageForm", () => {
     expect(guard).toHaveBeenCalledWith(false);
   });
 
+  it("keeps what was typed when asked to, but no secret, and nothing once the server has it", async () => {
+    let kept: ReturnType<typeof router.entries.saveable.performSave> = {};
+    const secret = { initial: { name: "", password: "", pin: "" }, except: ["pin"] as const };
+    let own: PageForm<{ name: string; password: string; pin: string }>;
+    const routes = buildRoutes({ "./pages/index.ts": { default: () => { own = rememberPageForm("save", secret, { saveable: true }); }, actions: true }, "./pages/thanks.ts": { default: () => {} } }, "server");
+    const open = () => {
+      app?.dispose();
+      router = new Router({ routes, i18n, fetchPayload: fetched }, matchRoute(routes, "/", i18n), { status: 200 });
+      router.entries.saveable.restore(kept);
+      app = renderComposable(document.createElement("div"), () => RouterHost(router, (page) => page()));
+    };
+    open();
+    for (const [name, value] of Object.entries({ name: "Ana", password: "p", pin: "1" })) own!.set(name as "name", value);
+    kept = router.entries.saveable.performSave();
+    expect(JSON.stringify(kept)).toContain("Ana");
+    open();
+    expect(own!.values).toEqual({ name: "Ana", password: "", pin: "" });
+    answer({ redirect: "/thanks" });
+    await own!.submit();
+    expect(JSON.stringify(router.entries.saveable.performSave())).not.toContain("Ana");
+  });
+
   it("says so when the form does not arrive, and keeps what was typed", async () => {
     show({ status: 200, data: "" }, "That did not work.");
     form.set("name", "x");

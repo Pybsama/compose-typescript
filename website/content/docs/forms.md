@@ -190,7 +190,7 @@ export default ContactPage;
 - `actions` never gets into the browser, and neither does what only it imports. A page can have several forms, each with a name of its own.
 - The action gives back `{ errors }`, like `onSubmit`. It also gets what `load()` gets: `cookies`, `request`, `params`, and `locale`.
 - `redirect()` leads to another page. Without it, `load()` runs again, and the form begins anew.
-- `rememberPageForm` gives a form like the one above, so everything on this page works with it, except `saveable`.
+- `rememberPageForm` gives a form like the one above, so everything on this page works with it. `saveable: true` keeps what was typed until the form is sent, without the secrets below.
 
 | | Without JavaScript | With JavaScript |
 |---|---|---|
@@ -208,7 +208,7 @@ export default ContactPage;
 
 **Messages in several languages:** `formAction(({ locale }) => contactIn(locale), ...)`, and the same function in the page.
 
-> Without JavaScript, `SearchableSelect`, `MultiSelect`, `NumberStepper`, and calendars keep the value that they begin with. Text fields, `Checkbox`, `Switch`, `RadioGroup`, `Select`, `Slider`, `Rating`, and the date and time fields can be changed. Do not switch off the button while something is missing, because nothing would switch it on again.
+> Without JavaScript, `SearchableSelect`, `MultiSelect`, `NumberStepper`, and calendars keep the value that they begin with, and in Compose Material `Select`, `Autocomplete`, and `NumberField` too. Text fields, `Checkbox`, `Switch`, `RadioGroup`, `Select`, `Slider`, `Rating`, and the date and time fields can be changed. Do not switch off the button while something is missing, because nothing would switch it on again.
 
 ## Good to know
 

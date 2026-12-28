@@ -305,7 +305,7 @@ rememberMediaQuery(query: string, initial?: boolean): boolean
 rememberNavigationBlocker(enabled: boolean): NavigationBlocker
 rememberPageForm(action: string, definition, options?): PageForm<T, Out>
 rememberPageForm definition: initial: T; except?: readonly FieldPath<NoInfer<T>>[]; maxBytes?: number; rules?: FormRules<NoInfer<T>>; schema?: StandardSchema<any, Out>
-rememberPageForm options: failed?: FormMessage; showErrors?: "leave" | "change" | "submit"; errorSummary?: (errors: readonly { path: string; message: string }[]) => string
+rememberPageForm options: failed?: FormMessage; saveable?: boolean; showErrors?: "leave" | "change" | "submit"; errorSummary?: (errors: readonly { path: string; message: string }[]) => string
 rememberPager(key: unknown, options): Pager<T>
 rememberPager options: source: PagingSource<T>; itemKey: (item: T) => ItemKey; prefetchDistance?: number; initialPage?: CursorPage<T>
 rememberPagerState(options: { pageCount: number; initialPage?: number }): PagerState
@@ -621,7 +621,7 @@ OffsetConverter.convertFromVector(vector: number[]): { x: number; y: number; }
 PageForm = class (options, action: string)
 PageForm options: initial: T; rules?: FormRules<NoInfer<T>>; schema?: StandardSchema<any, Out>; onSubmit?: ((values: Out, context: SubmitContext<T>) => SubmitResult | undefined | Promise<SubmitResult | undefined>) | ((values: Out, context: SubmitContext<T>) => void)
 PageForm options: showErrors?: "leave" | "change" | "submit"; errorSummary?: (errors: readonly { path: string; message: string }[]) => string; scope?: FormScope
-PageForm: afterwards, action, values, errors, error, isValid, isChanged, changes, isSubmitting, isChecking, wrongPaths, errorSummary
+PageForm: afterwards, isDone, action, values, errors, error, isValid, isChanged, changes, isSubmitting, isChecking, wrongPaths, errorSummary
 PageForm.submit(): Promise<boolean>
 PageForm.field(path: P): FormFieldProps<ValueAt<T, P>>
 PageForm.info(path: P): FormFieldInfo<ValueAt<T, P>>
