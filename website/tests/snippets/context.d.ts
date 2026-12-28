@@ -29,6 +29,11 @@ declare module "*/server/accounts.ts" {
 declare module "*/server/auth.ts" {
   export const sessions: import("compose-typescript/server").Sessions<{ userId: string }>;
 }
+declare module "*/server/own.ts" {
+  export const questions: { keep: (headers: Headers, question: string, seconds: number) => void; take: (request: Request) => string | null };
+  export const signedIn: (request: Request) => Promise<{ id: string; name: string } | null>;
+  export const startSession: (headers: Headers, userId: string) => void;
+}
 declare module "*/server/notes.ts" {
   interface Note { text: string }
   export const notes: { find: (id: string) => Promise<Note | null>; save: (id: string, note: Note) => Promise<Note>; remove: (id: string) => Promise<void> };

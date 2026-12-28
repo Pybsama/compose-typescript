@@ -7,7 +7,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 ### Added
 
 - `createSessions()` in `compose-typescript/server` remembers who is signed in.
-- Passkeys: `passkeyRoute()` for the server, and `addPasskey()` and `signInWithPasskey()` in `compose-typescript/passkeys`.
+- Passkeys: `passkeyRoute()` for the server, and `addPasskey()` and `signInWithPasskey()` in `compose-typescript/passkeys`. `createPasskeys()` in `compose-typescript/passkeys/server` does the same in a server of your own.
 - `router.refresh()` gets the data of a page again.
 - `composeTs({ deployTo: "vercel" })`, `"netlify"`, or `"cloudflare"` writes what these hosts expect of a site with a server part.
 - `export const sitemap = false` keeps a page out of `sitemap.xml`, and a function lists the addresses of a page that is made per request.

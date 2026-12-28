@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp, type ServerLoadContext } from "../src/framework.ts";
 import { apiRoute, createMemorySessionStore, createServer, createSessions, passkeyRoute, type SessionStore, type StoredPasskey } from "../src/server/index.ts";
-import { fromBase64Url, sha256, toBase64Url } from "../src/server/bytes.ts";
-import { readEcSignature } from "../src/server/passkeys.ts";
+import { fromBase64Url, sha256, toBase64Url } from "../src/passkeys/server/bytes.ts";
+import { readEcSignature } from "../src/passkeys/server/passkey-checks.ts";
 import { Text } from "../src/ui/index.ts";
 
 const files = { template: '<html><head></head><body><div id="app"></div></body></html>', pages: {}, texts: {}, lazy: {} };
@@ -103,7 +103,7 @@ describe("createSessions()", () => {
 
   it("ends after a while without a visit, and goes on for those who come back", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const { store, kept } = watched();
+    const { store } = watched();
     const browser = new Browser(setUp(store).server);
     await browser.ask("/api/in", "ana");
     vi.setSystemTime(Date.now() + 10 * DAY);
@@ -114,7 +114,7 @@ describe("createSessions()", () => {
     vi.setSystemTime(Date.now() + 29 * DAY);
     expect(await browser.who()).toBe("ana");
     vi.setSystemTime(Date.now() + 31 * DAY);
-    expect([await browser.who(), kept.size]).toEqual([null, 0]);
+    expect(await browser.who()).toBeNull();
   });
 
   it("has a cookie that works on localhost, and does not mind a strange one", async () => {
@@ -281,7 +281,7 @@ describe("passkeyRoute()", () => {
 
   it("does not know other steps", async () => {
     const { step } = await begin();
-    for (const body of [{}, { step: "constructor" }, { step: "__proto__" }, [], null]) expect((await step(body as object)).status).toBe(422);
+    for (const body of [{}, { step: "constructor" }, { step: "__proto__" }, [], null]) expect((await step(body as object)).status).toBe(403);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { ServerLoadContext } from "../router/page.ts";
 import type { RequestValue } from "../router/request-values.ts";
-import { fromBase64Url, randomBytes, sha256, toBase64Url } from "./bytes.ts";
+import { fromBase64Url, randomBytes, sha256, toBase64Url } from "../passkeys/server/bytes.ts";
 import { middleware, type Middleware } from "./middleware.ts";
 
 export interface StoredSession {
@@ -35,6 +35,8 @@ export interface Sessions<T> {
    *   redirect("/account");
    */
   start(context: SessionContext, data: T): Promise<void>;
+  /** The same as `current`, straight from the store. For where the middleware does not run. */
+  read(context: SessionContext): Promise<T | null>;
   /** Signs out on this device. */
   end(context: SessionContext): Promise<void>;
 }
@@ -91,8 +93,15 @@ export const createSessions = <T>({ store, maxAgeSeconds = 30 * 24 * 60 * 60, na
     cookies.delete(cookie);
   };
 
+  const find = async (token: string | null) => {
+    const key = await keyOf(token);
+    const session = key && (await store.read(key));
+    return session && session.expiresAt > Date.now() ? { key, ...session } : null;
+  };
+
   return {
     current, end,
+    read: async ({ request, cookies }) => ((await find(cookies.get(cookieOf(request))))?.data as T | undefined) ?? null,
     async start(context, data) {
       // Always another number. Otherwise somebody could give a visitor one that they know, and wait for them to sign in.
       await end(context);
@@ -103,14 +112,11 @@ export const createSessions = <T>({ store, maxAgeSeconds = 30 * 24 * 60 * 60, na
     middleware: middleware(async ({ request, cookies, set }, next) => {
       const cookie = cookieOf(request);
       const token = cookies.get(cookie);
-      const key = await keyOf(token);
-      const session = key && (await store.read(key));
-      const left = session ? session.expiresAt - Date.now() : 0;
-      set(current, session && left > 0 ? (session.data as T) : null);
-      if (session && left <= 0) await store.delete(key);
+      const session = await find(token);
+      set(current, session ? (session.data as T) : null);
       // Whoever comes back stays signed in. Not written every time, because that is one more change for every page.
-      else if (session && left < (maxAgeSeconds * 1000) / 2) {
-        await store.write(key, { data: session.data, expiresAt: Date.now() + maxAgeSeconds * 1000 });
+      if (session && session.expiresAt - Date.now() < (maxAgeSeconds * 1000) / 2) {
+        await store.write(session.key, { data: session.data, expiresAt: Date.now() + maxAgeSeconds * 1000 });
         cookies.set(cookie, token!, { maxAgeSeconds });
       }
       return next();

@@ -141,4 +141,40 @@ const PasskeyButton = () => {
 
 > A passkey belongs to a domain. One that was made on `shop.example.com` does not work on `example.com`, unless you set `domain: "example.com"` before anybody makes one. Everything needs https, except on localhost. Behind a proxy, set `ORIGIN`, or no passkey fits.
 
+### With a server of your own
+
+`createPasskeys` from `compose-typescript/passkeys/server` checks passkeys in a server that does not come from this framework, such as one with Hono or Express. The browser side stays the same.
+
+The package is TypeScript. Bun reads it as it is. Node does not read TypeScript from `node_modules`, so bundle your server first, for example with Vite or esbuild.
+
+```ts
+import { createPasskeys, PasskeyRefused } from "compose-typescript/passkeys/server";
+import { accounts } from "../server/accounts.ts";
+import { questions, signedIn, startSession } from "../server/own.ts";
+
+const passkeys = createPasskeys({
+  site: "Shop", find: accounts.findPasskey, list: accounts.passkeysOf, save: accounts.addPasskey, setCounter: accounts.setPasskeyCounter,
+});
+
+/** Answers POST /api/passkeys. */
+export const answer = async (request: Request): Promise<Response> => {
+  const headers = new Headers();
+  try {
+    const result = await passkeys.answer(await request.json(), {
+      origin: "https://shop.example.com",
+      user: await signedIn(request),
+      keep: (question, seconds) => questions.keep(headers, question, seconds),
+      take: () => questions.take(request),
+      onSignIn: (userId) => startSession(headers, userId),
+    });
+    return Response.json(result, { headers });
+  } catch (error) {
+    if (error instanceof PasskeyRefused) return new Response(null, { status: 403 });
+    throw error;
+  }
+};
+```
+
+`keep` and `take` hold a text between asking and answering: on your server, under a random number that the browser gets in a cookie. `take` gives it back once.
+
 > Keep another way to sign in, for people who lose their device.
