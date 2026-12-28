@@ -1,8 +1,16 @@
 # Changes
 
-What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Every change that needs your hand is in [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
+What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
-## Next
+## 0.3.0
+
+A server part for your app: forms, API routes, middleware, sessions, and passkeys. Values can stay in the browser, and a build is ready for Vercel, Netlify, and Cloudflare.
+
+Thanks to [Siddardha-CH](https://github.com/Siddardha-CH), [Pybsama](https://github.com/Pybsama), [haseemajaz](https://github.com/haseemajaz), and [ihprokinguni2042-crypto](https://github.com/ihprokinguni2042-crypto), who sent repairs and the guide for people from React.
+
+### What to look at in your code
+
+No name went away. [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) lists the few places where a project may notice something.
 
 ### Added
 
