@@ -51,7 +51,7 @@ With `export const streaming = true` the layout and a `Placeholder()` are sent f
 PORT=3000 ORIGIN=https://example.com node dist-server/server.mjs
 ```
 
-This serves both, with Node or Bun. For a host that runs functions, `dist-server/handler.mjs` exports a `handler` that takes a `Request` and gives a `Response`. Serve `dist` as files and send everything else there.
+This serves both, with Node or Bun. Behind a proxy, add `TRUST_PROXY=1`, see [Limits](/docs/server#limits). For a host that runs functions, `dist-server/handler.mjs` exports a `handler` that takes a `Request` and gives a `Response`. Serve `dist` as files and send everything else there.
 
 ## An app in the browser
 

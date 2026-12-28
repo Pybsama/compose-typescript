@@ -89,6 +89,7 @@ API routes and middleware begin in `src/server.ts`: `export default createServer
 - `src/api/notes/[id].ts` has `export default apiRoute({ get: ({ params }) => ..., post: async ({ readBody }) => ... })`. A value becomes JSON, nothing becomes 204, `notFound()` 404. Always give `readBody()` a schema or a function that checks. The names are small: `get`, not `GET`.
 - `middleware({ on: "/account/**" }, async ({ cookies, set }, next) => { ...; return next(); })` runs before pages with `rendering = "server"` and before routes. It cannot protect exported pages, and the build fails when it should.
 - `const CurrentUser = requestValueOf<User | null>(() => null)` is set in middleware with `set(CurrentUser, user)` and read with `get(CurrentUser)` in `load()`, actions, and routes.
+- `rateLimit({ on, max, perSeconds })` and `contentSecurityPolicy({ "connect-src": [...] })` are middleware. `createRateLimiter({ max, perSeconds }).take(clientAddress)` is for one action. Behind a proxy: `TRUST_PROXY=1`.
 - Code for the server goes into `src/server/`, `src/api/`, and `src/server.ts`. It never gets into the browser, and the build fails when a composable uses it.
 
 No server yet? Vite can answer in its place: `plugins: [composeTs(), { name: "api", configureServer: (server) => { server.middlewares.use("/api/orders", (request, response) => { ... }) } }]` in `vite.config.ts`. It is gone in the build.

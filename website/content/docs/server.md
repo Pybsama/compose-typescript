@@ -92,6 +92,59 @@ export default AccountPage;
 
 > Middleware only sees what reaches the server. Pages that are exported or made in the browser come from the host as files, so it cannot protect them. The build fails when `on` includes such a page.
 
+## Limits
+
+`rateLimit` refuses visitors who ask too often, with status 429.
+
+```ts src/server.ts
+import { createServer, rateLimit } from "compose-typescript/server";
+
+export default createServer({
+  api: import.meta.glob("./api/**/*.ts"),
+  middleware: [rateLimit({ on: "/api/**", max: 100, perSeconds: 60 })],
+});
+```
+
+For a single form, such as signing in, a limiter can answer in the form itself:
+
+```ts src/pages/sign-in.ts
+import { formAction } from "compose-typescript";
+import { createRateLimiter } from "compose-typescript/server";
+
+const attempts = createRateLimiter({ max: 8, perSeconds: 600 });
+const account = { initial: { email: "", password: "" } };
+
+export const actions = {
+  signIn: formAction(account, async ({ email }, { clientAddress }) => {
+    if (attempts.take(clientAddress)) return { errors: { "": "Too many attempts. Try again in a few minutes." } };
+    return { errors: { "": `Nobody is called ${email}.` } };
+  }),
+};
+```
+
+`clientAddress` is the IP address of the visitor. `load()`, actions, routes, and middleware have it.
+
+> Behind a proxy or a load balancer, every request seems to come from there. Say how many of them there are, with `TRUST_PROXY=1`, and nobody else can choose an address. It counts in the memory of one program, so several of them count on their own.
+
+## What a page may load
+
+`contentSecurityPolicy` tells browsers to run only the scripts of this site. If somebody gets a script into a page, it does nothing.
+
+```ts src/server.ts
+import { contentSecurityPolicy, createServer } from "compose-typescript/server";
+
+export default createServer({
+  middleware: [contentSecurityPolicy({ "img-src": ["'self'", "https://images.example.com"], "connect-src": ["'self'", "https://api.example.com"] })],
+});
+```
+
+- Without anything in it, a page can only load from its own site. What you name replaces the default for that kind.
+- The framework gives its own scripts a number that is new every time. For one of yours, `get(ScriptNonce)` in `load()` has it.
+- Exported pages get their headers from your host, so set the policy there.
+- It is off in the dev server. Try the site with `vite preview` after a build.
+
+> A page in a shared cache is the same for everyone, and so is its number. Leave out `cacheControl` on pages that need this protection.
+
 ## Other websites
 
 A page of another website can make a browser send a request here, with the cookies of your visitor. So the server refuses everything but reading when it comes from elsewhere. Programs that are no browser, such as the one behind a webhook, are let through, and they have no cookies of your visitors. Check their signature yourself.
