@@ -104,6 +104,8 @@ With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every 
 
 By default `robots.txt` allows every path. To ask crawlers to skip some paths, add `robots: { disallow: ["/drafts/", "/search"] }` to `site`. Start each path with `/` and leave out the base. With a base of `/shop/`, the first rule becomes `Disallow: /shop/drafts/`. Crawlers look for `/robots.txt` at the root of the domain, so if your app lives in a subfolder, include the generated rules in the file at the root. These rules do not change the sitemap.
 
+A rule covers what begins with it, so a site in several languages lists every one: `/drafts/` and `/id/drafts/`. To keep a page out of search results, use `noindex` and do not list it here: a crawler that skips the page never sees the `noindex`, and may still show the address when others link to it.
+
 A page with a name in brackets and `rendering = "server"` lists its addresses itself. `sitemap.xml` is then made when a search engine asks for it:
 
 ```ts src/pages/products/[slug].ts
