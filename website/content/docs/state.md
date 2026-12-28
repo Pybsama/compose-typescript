@@ -88,6 +88,27 @@ const reader = storedStateOf<Reader>("reader", { size: "m", serif: false }, {
 
 > On an exported page the HTML has the default, because it is the same for everyone. The stored value arrives right after the page has come to life. Where that moves something, wait for it with `isRestored`. In an effect, use `update()`, which starts from the stored value: `visits.update((n) => n + 1)`.
 
+An app that already keeps something in `localStorage` goes on with it: `{ oldKey: "reader-settings" }` takes the JSON over once.
+
+#### Many values, or large ones
+
+`storedMapOf` keeps values by key in IndexedDB, for drafts, pictures, or a list for working offline. It is closest to a small table in Room.
+
+```ts
+import { storedMapOf } from "compose-typescript/storage";
+
+interface Draft { text: string; picture: Blob | null }
+
+export const drafts = storedMapOf<Draft>("drafts");
+
+export const keepDraft = async (id: string, draft: Draft) => {
+  await drafts.set(id, draft);
+  return (await drafts.keys()).length;
+};
+```
+
+It also has `get`, `delete`, `entries`, `clear`, and `setAll`, which writes all or nothing. Everything waits for the browser, so use it in a ViewModel or an event handler. `set` fails when there is no room left. It has no queries: for those, ask a server or load all entries.
+
 Every script on the page can read what is stored. Keep passwords and tokens out of it.
 
 ### For parts that come and go

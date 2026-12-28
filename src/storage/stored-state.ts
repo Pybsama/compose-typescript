@@ -1,12 +1,18 @@
 import { mutableStateOf, withObserver, type MutableState } from "../runtime/state.ts";
 import { findUnsaveable } from "../saveable/json-value.ts";
 import { whenTakenOver } from "../saveable/page-takeover.ts";
-import { keyOf, placeOf, readText, removeAll, removeText, writeText, type StoragePlace } from "./browser-storage.ts";
+import { keyOf, placeOf, readText, removeAll, removeText, takeText, writeText, type StoragePlace } from "./browser-storage.ts";
+import { clearMaps } from "./stored-map.ts";
 import { fromText, toText, type ReadingOptions } from "./stored-value.ts";
 
 export interface StoredStateOptions<T> extends ReadingOptions<T> {
   /** "session" forgets the value when the tab is closed, and other tabs do not see it. Default: "local" */
   in?: StoragePlace;
+  /**
+   * The key under which your own code kept this as JSON before, so that nobody loses their choices. It is taken over once, when there is
+   * nothing newer, and goes through the same check. Then it is gone.
+   */
+  oldKey?: string;
 }
 export interface StoredState<T> extends MutableState<T> {
   /**
@@ -67,6 +73,16 @@ class Stored<T> implements StoredState<T> {
     // What was changed here a moment ago is newer.
     if (this.timer === undefined) this.state.value = fromText(readText(this.place, this.name), this.initial, this.options) ?? this.initial;
   }
+  private takeOver(): void {
+    const { oldKey, version = 1, schema } = this.options;
+    if (oldKey === undefined) return;
+    const text = takeText(this.place, oldKey);
+    if (text === null || readText(this.place, this.name) !== null) return;
+    try {
+      const value = fromText(toText(JSON.parse(text), version), this.initial, { schema, version });
+      if (value !== undefined) writeText(this.place, this.name, toText(value, version));
+    } catch { /* Damaged. */ }
+  }
   /** Writes at once what waits. */
   flush(): void {
     if (this.timer === undefined) return;
@@ -85,6 +101,7 @@ class Stored<T> implements StoredState<T> {
   describe(options: StoredStateOptions<T>): void { this.options = options; }
 
   private restore(): void {
+    this.takeOver();
     if (!this.isChosen) this.read();
     this.restored.value = true;
   }
@@ -148,10 +165,14 @@ export const storedStateOf = <T>(name: string, initial: T, options: StoredStateO
   return stored;
 };
 
-/** Forgets every value of storedStateOf() on this device, also those of pages that are not open. Call it when somebody signs out. */
-export const clearStoredState = (): void => {
+/**
+ * Forgets every value of storedStateOf() and storedMapOf() on this device, also those of pages that are not open. Call it when somebody
+ * signs out. States are empty at once, and maps when the promise is done.
+ */
+export const clearStoredState = async (): Promise<void> => {
   if (!isBrowser) return;
   for (const stored of known.values()) stored.clear();
   removeAll("local");
   removeAll("session");
+  await clearMaps();
 };

@@ -186,6 +186,25 @@ describe("what was stored is not trusted", () => {
   });
 });
 
+describe("what an app has kept by itself before", () => {
+  it("is taken over once, and checked", () => {
+    const name = fresh();
+    localStorage.setItem("own-settings", '{"size":"l","old":1,"dark":"yes"}');
+    const settings = storedStateOf(name, { size: "m", dark: false }, { oldKey: "own-settings" });
+    expect(settings.value).toEqual({ size: "l", old: 1, dark: false });
+    expect([localStorage.getItem("own-settings"), written(name).value.size]).toEqual([null, "l"]);
+  });
+
+  it("does not replace what is newer, and may be damaged", () => {
+    const [name, other] = [fresh(), fresh()];
+    put(name, "new");
+    localStorage.setItem("own", '"old"');
+    expect(storedStateOf(name, "", { oldKey: "own" }).value).toBe("new");
+    localStorage.setItem("broken", "{");
+    expect(storedStateOf(other, "default", { oldKey: "broken" }).value).toBe("default");
+  });
+});
+
 describe("other tabs", () => {
   it("are followed", () => {
     const name = fresh();

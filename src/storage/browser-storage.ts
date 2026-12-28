@@ -23,6 +23,13 @@ export const writeText = (place: StoragePlace, name: string, text: string): bool
   attempt(place, (storage) => { storage.setItem(keyOf(name), text); return true; }) ?? false;
 export const removeText = (place: StoragePlace, name: string): void => void attempt(place, (storage) => storage.removeItem(keyOf(name)));
 
+/** What code outside of this folder has written under a key of its own. It is removed. */
+export const takeText = (place: StoragePlace, key: string): string | null => attempt(place, (storage) => {
+  const text = storage.getItem(key);
+  storage.removeItem(key);
+  return text;
+}) ?? null;
+
 /** Everything of this site that was written here, also by pages that are not open. */
 export const removeAll = (place: StoragePlace): void => void attempt(place, (storage) => {
   for (const key of Object.keys(storage)) if (key.startsWith(PREFIX)) storage.removeItem(key);
