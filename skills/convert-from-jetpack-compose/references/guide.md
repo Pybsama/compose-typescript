@@ -303,7 +303,7 @@ There is no graph. Every file in `src/pages` is a screen, and its place in the f
 | `composable<Task> { ... }` | the file `src/pages/tasks/[id].ts`, which exports the composable |
 | `navController.navigate(Task(id = 7))` | `Link({ href: "/tasks/7" }, ...)`, or `router.navigate("/tasks/7")` in an event handler |
 | `backStackEntry.toRoute<Task>()` | `params.id` of the page, or `rememberRoute().params.id` elsewhere |
-| `navController.popBackStack()` | `history.back()`, which belongs to the browser |
+| `navController.popBackStack()` | `router.back()`. Whoever opened this page through a link has no page before it, and goes to the first page of the app, or to the one you name: `router.back(router.href("/tasks"))` |
 | Bars around the `NavHost` | the [layout](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/pages#layout) in `createApp()` |
 
 ```ts src/pages/tasks/[id].ts
@@ -387,6 +387,7 @@ Nothing is injected. A ViewModel takes what it needs in its constructor, and you
 |---|---|
 | `@HiltViewModel class TasksViewModel @Inject constructor(...)` | `class TasksViewModel extends ViewModel` with a constructor |
 | `hiltViewModel()` | `rememberViewModel(() => new TasksViewModel(tasks))` |
+| `viewModel(key = id)` | `rememberViewModel(id, () => new TaskViewModel(id))` |
 | `@Module` with `@Provides` or `@Binds` | one file that makes the objects, such as `src/di/container.ts` |
 | `@Singleton` | a `const` at the top of that file |
 | `@TestInstallIn` | another object for the constructor in the test |

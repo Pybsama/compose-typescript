@@ -326,7 +326,7 @@ rememberSuggestions options: load: (query: string, signal: AbortSignal) => Promi
 rememberTreeState(options?: { initiallyExpanded?: readonly string[] }): TreeState<T>
 rememberUnsavedChangesBlocker(form: FormState<any, any>): NavigationBlocker
 rememberUpdatedState(value: T): State<T>
-rememberViewModel(create: () => T): T
+rememberViewModel(key1?: unknown, key2?: unknown, key3?: unknown, create: () => T): T
 retain(key1?: unknown, key2?: unknown, key3?: unknown, calculation: () => T, options?: { onRelease?: (value: T) => void }): T
 updateTransition(targetState: S, options?: { label?: string }): Transition<S>
 ```

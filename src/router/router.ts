@@ -129,6 +129,16 @@ export class Router {
     else this.askGuards(target.href, go);
   }
 
+  /**
+   * The page before this one, for a button in the page. Whoever came here through a link from elsewhere has none in this app, and goes to
+   * `fallback` instead of leaving. Then this page is not kept in the history: back(router.href("/projects")).
+   */
+  back(fallback = this.href("/")): void {
+    // Overlays that are open have entries of their own on top of the page.
+    if ((positionOf(history.state) ?? this.position) > 0) history.go(-1 - overlaysIn(history.state));
+    else this.navigate(fallback, { replace: true });
+  }
+
   /** Holds back leaving the page, by link and by the back button. See rememberNavigationBlocker(). */
   addGuard(guard: NavigationGuard): () => void {
     this.guards.add(guard);

@@ -6,6 +6,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `router.back()` goes to the page before this one, and to a page of your choice for people who opened this one through a link.
+- `rememberViewModel(id, () => new TaskViewModel(id))`: with another `id`, the ViewModel is cleared and made anew.
 - `compose-typescript/storage` with `storedStateOf()`: a state that is still there after the browser was closed. It follows other tabs, checks what it reads, converts old values, and works in memory when the browser refuses. `clearStoredState()` forgets everything when somebody signs out.
 - `src/server.ts` with `createServer()` from `compose-typescript/server`: API routes in `src/api` with `apiRoute()`, and `middleware()` before pages and routes, with values for `load()` through `requestValueOf()`. Changes from other websites are refused. The build fails when middleware is on a page that never reaches the server, and when code of the server is used in the browser.
 - A page with `rendering = "server"` can take its forms: `export const actions = { send: formAction(contact, async (values) => { ... }) }`, and `rememberPageForm("send", contact)` in the page. They work without JavaScript, both sides check the same rules, and forms from other websites are refused.
@@ -20,6 +22,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Repaired
 
+- `Modifier.horizontalScroll()`, `LazyRow`, and `HorizontalPager` could not scroll inside a `Column` or a `Box`, and made the page too wide. They now take the room that there is.
 - `Rules.required()` let a number pass that is `NaN`.
 - `autofocus` of a field that appears did nothing after a click beside the controls, when the page had been opened through a link.
 - `keepFocusInside()` lost the focus when a row with `animateItem()` was removed. The next row gets it now, as without the animation.
