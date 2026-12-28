@@ -87,7 +87,7 @@ const redirectPage = (target) => {
  * a single shell for apps that render in the browser; a request handler when pages are made per request; and what
  * makes the app installable.
  */
-export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
+export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report }) => {
   const outDir = resolve(config.root, config.build.outDir);
   const written = await readFile(join(outDir, "index.html"), "utf8");
   await prepareServerDir(serverDirOf(config));
@@ -126,12 +126,15 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
     const hasServer = routes.some((r) => r.rendering === "server");
 
     if (routes.every((r) => r.rendering === "browser")) {
-      await write("index.html", app.fillTemplate(template, shell));
-      return await pwa?.write({ app, routes, files, shell: config.base });
+      const html = app.fillTemplate(template, shell);
+      await write("index.html", html);
+      await pwa?.write({ app, routes, files, shell: config.base });
+      return await report?.write({ routes, files, pages: [], shell: html });
     }
 
     const { urls, skipped } = await explain(config, "Could not read the pages", () => app.listPages());
     const exported = [];
+    const made = [];
     for (const url of urls) {
       const payload = await forPage(config, url, () => app.loadPayload(url));
       if (payload.status === 404) {
@@ -146,7 +149,9 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
       }
       const page = await forPage(config, url, () => app.renderPage(url, payload, files));
       warnAboutFallbacks(url);
-      await write(join(folder, "index.html"), app.fillTemplate(template, page));
+      const html = app.fillTemplate(template, page);
+      await write(join(folder, "index.html"), html);
+      if (report) made.push({ url, html });
       if (page.hasData) await write(join(folder, "data.json"), JSON.stringify(payload));
       exported.push(url);
     }
@@ -176,6 +181,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa }) => {
       config.logger.warn("  Some pages render in the browser for addresses that are not known here. Let the host answer those with 200.html.");
     }
     await pwa?.write({ app, routes, files, exported, ...(needsFallback && { shell: `${config.base}200.html` }) });
+    await report?.write({ routes, files, pages: made, shell: shell && app.fillTemplate(template, shell) });
   } finally {
     process.setSourceMapsEnabled(hadSourceMaps);
     await rm(bundle, { recursive: true, force: true });

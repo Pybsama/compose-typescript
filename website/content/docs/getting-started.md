@@ -134,6 +134,7 @@ The builds do not belong in git.
 node_modules
 dist
 dist-server
+dist-report.json
 ```
 
 ## Run it

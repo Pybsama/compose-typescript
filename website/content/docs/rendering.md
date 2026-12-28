@@ -92,3 +92,36 @@ Import a file of your own there, not a whole entry such as `compose-typescript/v
 ## What you pay for
 
 Only what you import is in the download. The small project from [Getting started](/docs/getting-started) has a start file of about 20 KB when compressed. Video, audio, images, dates, files, devices, permissions, and the network have imports of their own.
+
+### See what a page downloads
+
+`bundleReport` measures every page after a build, and names what brings the most.
+
+```ts vite.config.ts
+import composeTs from "compose-typescript/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [composeTs({ bundleReport: true })] });
+```
+
+```text
+What a page downloads, compressed
+                HTML    JS, CSS   together
+  /products   5.4 kB   164.4 kB   169.9 kB  +3.1 kB
+  /settings   5.4 kB    91.5 kB    96.9 kB
+
+In every page: 80.6 kB
+    10.8 kB  compose-typescript style
+     6.8 kB  compose-typescript basic/overlay
+
+Only in /products, the heaviest: 83.8 kB
+    13.6 kB  compose-typescript basic/data-table
+     4.8 kB  src/pages/products.ts
+```
+
+- The numbers are those of the finished files, compressed with gzip, that a page needs to show itself. Pictures and fonts are not in them, and neither is the code of other pages that is fetched ahead for the links on the page.
+- `+3.1 kB` is the difference to the report before. All of it is in `dist-report.json`, next to `dist`.
+- A file is compressed as a whole. The parts in it share its size by how much of the code is theirs.
+- Of a page with several addresses, the report has the heaviest one.
+
+A part that only some visitors need is a good one for `lazyComposable()`.

@@ -1,5 +1,6 @@
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createBundleReport } from "./bundle-report.js";
 import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
 import { serveDevPages } from "./dev-pages.js";
@@ -22,7 +23,7 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false } = {}) => {
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -33,6 +34,9 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
   const hotFiles = new Set();
   const lazyCode = createLazyCode();
   const errorOverlay = createErrorOverlay();
+  const report = bundleReport && prerender ? createBundleReport(FRAMEWORK) : null;
+  /** The report reads source maps. Without the option they would not be there, so they go again. */
+  let hasMapsForReport = false;
 
   /** Edits to the framework itself always reload the page. */
   const isFramework = (file) => file.startsWith(`${FRAMEWORK}src/`);
@@ -91,7 +95,8 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
       name: "compose-typescript",
       enforce: "post", // after TypeScript is stripped, so plain JS gets parsed
 
-      async config({ root = process.cwd() }, { command }) {
+      async config({ root = process.cwd(), build = {} }, { command }) {
+        hasMapsForReport = Boolean(report) && command === "build" && !build.ssr && !build.sourcemap;
         const { searchForWorkspaceRoot } = await import("vite");
         const packages = ["compose-typescript", ...findComponentPackages(resolve(root))];
         return {
@@ -100,6 +105,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           ssr: { noExternal: packages },
           // A linked package has a copy of its own to be tested with. Two runtimes on one page do not know each other.
           resolve: { dedupe: ["compose-typescript"] },
+          ...(hasMapsForReport && { build: { sourcemap: "hidden" } }),
           define: {
             // Exported pages and those of the request handler have their styles in them.
             "import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS": JSON.stringify(command === "build" && prerender),
@@ -151,11 +157,20 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
         isWritten = false;
       },
       // Last of all, so it is not reached when another plugin fails.
-      writeBundle: { order: "post", sequential: true, handler: () => { isWritten = true; } },
+      writeBundle: {
+        order: "post", sequential: true,
+        async handler(_options, bundle) {
+          if (this.environment.config.consumer === "client" && !config.build.ssr) {
+            report?.readBundle(bundle, config);
+            if (hasMapsForReport) await report.removeMaps(bundle);
+          }
+          isWritten = true;
+        },
+      },
       async closeBundle(error) {
         // After a failed build there is nothing to export, and a second error would hide the first.
         if (config.command !== "build" || config.build.ssr || !prerender || !isWritten || error) return;
-        await writeSite(config, { entry, lazyCode, pwa, plugins: () => composeTs({ entry, prerender: false, debugLogs }) });
+        await writeSite(config, { entry, lazyCode, pwa, report, plugins: () => composeTs({ entry, prerender: false, debugLogs }) });
       },
     },
   ];

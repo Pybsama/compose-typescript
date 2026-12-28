@@ -90,6 +90,11 @@ export interface ComposeTsOptions {
    * Defaults to true.
    */
   devPanel?: boolean;
+  /**
+   * After a build, says what each page downloads and which part brings the most, compared with the report before. All of it is in
+   * `dist-report.json`. Defaults to false.
+   */
+  bundleReport?: boolean;
 }
 declare const composeTs: (options?: ComposeTsOptions) => Plugin[];
 export default composeTs;

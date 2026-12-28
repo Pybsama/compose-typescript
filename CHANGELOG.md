@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
 - A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
 
 ### Repaired
