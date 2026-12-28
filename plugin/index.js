@@ -105,7 +105,12 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           ssr: { noExternal: packages },
           // A linked package has a copy of its own to be tested with. Two runtimes on one page do not know each other.
           resolve: { dedupe: ["compose-typescript"] },
-          ...(hasMapsForReport && { build: { sourcemap: "hidden" } }),
+          build: {
+            ...(hasMapsForReport && { sourcemap: "hidden" }),
+            // For browsers without modulepreload, Vite adds code that asks for those files. It runs when the start file is there, and then
+            // the page asks for them anyway.
+            ...(build.modulePreload === undefined && { modulePreload: { polyfill: false } }),
+          },
           define: {
             // Exported pages and those of the request handler have their styles in them.
             "import.meta.env.COMPOSE_TS_PAGES_HAVE_CSS": JSON.stringify(command === "build" && prerender),

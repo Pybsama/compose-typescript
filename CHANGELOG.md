@@ -9,6 +9,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
 - A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
 
+### Changed
+
+- The start file of every app is about 0.8 kB smaller. The code of `mutableStateListOf` is only in apps that have such a list, and a build has no polyfill for `modulepreload` anymore: it asked for files that the page asks for at the same moment. `build.modulePreload` brings it back.
+
 ### Repaired
 
 - Screen readers now have a heading for the column of row details buttons. Set `labels.detailsHeader` to give it a name, or the table uses `labels.details` with its caption.
