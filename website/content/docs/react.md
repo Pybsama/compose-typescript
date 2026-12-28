@@ -48,6 +48,9 @@ The Vite plugin finds composable calls by name. Use a capital letter for a compo
 |---|---|
 | `useState` | `remember(() => mutableStateOf(initial))`. Read and write `.value`. |
 | `useMemo` | `remember(key, () => calculate())` caches until the key changes. `derivedStateOf()` follows other state reads. |
+| `useCallback` | Not needed. The plugin keeps a function the same while the values it uses are the same. See [What the compiler does](/docs/composables#what-the-compiler-does). |
+| `useRef` for an element | `rememberElementRef()`, passed to `Modifier.ref()`. Read `.current` in an effect or an event handler. |
+| `useRef` for a value | `remember(() => ({ current: 0 }))`. A plain object is not followed, so a change runs nothing again. |
 | `useEffect` | `DisposableEffect(key, ...)` starts work that has cleanup. `LaunchedEffect(key, ...)` runs async work and provides an `AbortSignal`. |
 | Context | `compositionLocalOf()` creates a value, `CompositionLocalProvider()` supplies it, and `.current` reads it. |
 | `children` | A `() => void` content callback, often the last argument. Call it where its output belongs. |
@@ -57,6 +60,18 @@ The Vite plugin finds composable calls by name. Use a capital letter for a compo
 | `createPortal` | There is no general portal API. For an overlay, start with components such as `Dialog` or `DropdownMenu`, or render the content from an app-level overlay host. |
 
 Read [State and effects](/docs/state), [Pages and data](/docs/pages), and [Rendering and code size](/docs/rendering#heavy-parts) for the lifecycle and loading details.
+
+## Styles and pages
+
+| In React projects | In Compose TypeScript |
+|---|---|
+| `className` with CSS or Tailwind | A chain of `Modifier`, such as `Modifier.padding(16).background(Colors.surface)`. It becomes CSS classes. The order does not matter, except that the last one wins when two set the same. |
+| `hover:` and `md:` in Tailwind | `Modifier.hover((m) => m.background("gold"))` and `Modifier.md((m) => m.padding(32))`. |
+| A file in `app` or `pages` of Next.js | A file in `src/pages`. `[slug].ts` takes part of the address, and `staticPaths()` lists the pages to export. |
+| Data in a Server Component or `getServerSideProps` | `load()` in the file of the page. It runs in the build, or for every request with `rendering = "server"`. It never runs in the browser. |
+| `layout.tsx` | `layout` in `createApp()`, one for all pages. |
+
+There are no Server Components. The code of a composable is part of the download, unless the page is in a file of its own. See [Pages and data](/docs/pages) and [Styling](/docs/styling).
 
 ## When to stick with React
 
