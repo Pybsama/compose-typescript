@@ -4,6 +4,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ## Next
 
+### Added
+
+- A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
+
 ### Repaired
 
 - Screen readers now have a heading for the column of row details buttons. Set `labels.detailsHeader` to give it a name, or the table uses `labels.details` with its caption.
