@@ -1,4 +1,5 @@
 import { escapeHtml } from "../host/server.ts";
+import { withBase } from "../router/urls.ts";
 import { absoluteUrl, type SiteConfig } from "./head.ts";
 
 export interface SitemapEntry {
@@ -19,5 +20,12 @@ export const renderSitemap = (site: SiteConfig, entries: SitemapEntry[]): string
     `xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
 };
 
-export const renderRobots = (site: SiteConfig): string =>
-  `User-agent: *\nAllow: /\nSitemap: ${absoluteUrl(site, "/sitemap.xml")}\n`;
+export const renderRobots = (site: SiteConfig): string => {
+  const rules = (site.robots?.disallow ?? []).map((path) => {
+    if (!path.startsWith("/") || /[\s#]/.test(path)) {
+      throw new Error(`Each path in site.robots.disallow must start with "/" and contain no whitespace or "#". Got ${JSON.stringify(path)}.`);
+    }
+    return `Disallow: ${withBase(path)}`;
+  });
+  return `User-agent: *\n${rules.join("\n") || "Allow: /"}\nSitemap: ${absoluteUrl(site, "/sitemap.xml")}\n`;
+};

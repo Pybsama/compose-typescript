@@ -35,3 +35,22 @@ describe("a sitemap that is made when somebody asks", () => {
     expect((await ask(app)).status).toBe(404);
   });
 });
+
+describe("robots.txt", () => {
+  const robots = (disallow?: readonly string[]) => createApp({
+    pages: {}, site: { name: "Shop", url: "https://shop.test", robots: disallow && { disallow } },
+  }).siteFiles([])["robots.txt"];
+
+  it("keeps the default file when no paths are excluded", () => {
+    expect(robots()).toBe("User-agent: *\nAllow: /\nSitemap: https://shop.test/sitemap.xml\n");
+    expect(robots([])).toBe(robots());
+  });
+
+  it("can disallow the whole site without an Allow for the same path", () => {
+    expect(robots(["/"])).toBe("User-agent: *\nDisallow: /\nSitemap: https://shop.test/sitemap.xml\n");
+  });
+
+  it.each(["drafts", "/drafts\n/archive", "/drafts#note"])("reports an invalid path %j", (path) => {
+    expect(() => robots([path])).toThrow(/site.robots.disallow/);
+  });
+});

@@ -2,6 +2,10 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
+## Next
+
+- `site.robots.disallow` lists paths that crawlers should skip. The build adds the base path to each one in `robots.txt`.
+
 ## 0.3.0
 
 A server part for your app: forms, API routes, middleware, sessions, and passkeys. Values can stay in the browser, and a build is ready for Vercel, Netlify, and Cloudflare.

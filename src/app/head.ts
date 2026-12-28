@@ -13,6 +13,8 @@ export interface SiteConfig {
   image?: string;
   /** Language and country for sites that show a shared page, e.g. { ja: "ja_JP" }. Not needed for "en", "id", and names with a country, such as "pt-BR". */
   ogLocales?: Record<string, string>;
+  /** Paths for Disallow in robots.txt, starting with "/" and without the Vite base. */
+  robots?: { disallow: readonly string[] };
 }
 export interface HeadTag {
   tag: "title" | "meta" | "link" | "script";

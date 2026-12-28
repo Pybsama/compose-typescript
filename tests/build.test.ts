@@ -29,6 +29,12 @@ describe("build output", () => {
     expect(await read("sitemap.xml")).toContain("<loc>https://fixture.test/repo/en/about</loc>");
   });
 
+  it("puts the base path in front of each robots.txt rule and the sitemap address", async () => {
+    expect(await read("robots.txt")).toBe(
+      "User-agent: *\nDisallow: /repo/drafts/\nDisallow: /repo/search\nSitemap: https://fixture.test/repo/sitemap.xml\n",
+    );
+  });
+
   it("puts the base path in front of links and files", async () => {
     const html = await read("en/index.html");
     expect(html).toContain('href="/repo/en/about"');
