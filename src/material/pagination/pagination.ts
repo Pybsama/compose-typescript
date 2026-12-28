@@ -1,4 +1,4 @@
-import { BasicPagination, CompositionLocalProvider, key, Modifier, pageSlots, widgetCss, type ModifierChain, type PageStep, type WithModifier } from "../../framework.ts";
+import { BasicPagination, CompositionLocalProvider, key, Modifier, pageSlots, widgetCss, type ModifierChain, type PageSlot, type PageStep, type WithModifier } from "../../framework.ts";
 import { lookFor, provideLooks } from "../look/customize.ts";
 import { LocalItems, pageItemWidth, PaginationItem, type PaginationItemDefaults } from "./pagination-item.ts";
 
@@ -48,14 +48,19 @@ const NARROW = Modifier.attr("data-m-page-only", "narrow");
 const WIDE = Modifier.attr("data-m-page-only", "wide");
 
 // Keep the links and the open page in one list, also before the script loads.
-const responsiveList = (width: number): ModifierChain => {
-  const list = `[data-m-pages="${width}"]`;
-  widgetCss(`material-pages-${width}`, [
-    `${list}{container:m-pages/inline-size;contain-intrinsic-inline-size:${width}px}`,
+const responsiveList = (slots: PageSlot[], arrows: number, size: PaginationDefaults["size"]): ModifierChain => {
+  const minimum = (slots.length + arrows) * pageItemWidth(size);
+  // The minimum fits two digits. Inline size containment hides the rest from a centered parent.
+  const extra = slots.reduce<number>((sum, slot) => sum + (typeof slot === "number" ? Math.max(0, String(slot).length - 2) : 0), 0);
+  // Round up so a fractional character width cannot put the list just below its own breakpoint.
+  const width = extra ? `round(up, ${minimum}px + ${extra}ch, 1px)` : `${minimum}px`;
+  const id = extra ? `${minimum}-${extra}` : String(minimum);
+  const list = `[data-m-pages="${id}"]`;
+  widgetCss(`material-pages-${id}`, [
     `${list}>[data-m-page-only=narrow]{display:none}`,
-    `@container m-pages (width < ${width}px){${list}>[data-m-page-only=wide]{display:none}${list}>[data-m-page-only=narrow]{display:list-item}}`,
+    `@container m-pages (width < ${width}){${list}>[data-m-page-only=wide]{display:none}${list}>[data-m-page-only=narrow]{display:list-item}}`,
   ])();
-  return LIST.attr("data-m-pages", String(width));
+  return LIST.css({ container: "m-pages / inline-size", width, "max-width": "100%" }).attr("data-m-pages", id);
 };
 
 /**
@@ -78,8 +83,9 @@ export const Pagination = (props: PaginationProps, content: (to: PaginationPlace
     CompositionLocalProvider([LocalItems.provides({ page: open, enabled, labelOf: pageLabel, itemModifier })], () => content(to));
   });
   BasicPagination({
-    label: p.contentDescription ?? "pagination navigation", page: open, pageCount, onPageChange: p.onPageChange, hrefFor: p.hrefFor, enabled, modifier: p.modifier,
-    listModifier: narrow ? responsiveList((slots.length + arrows) * pageItemWidth(size)) : LIST,
+    label: p.contentDescription ?? "pagination navigation", page: open, pageCount, onPageChange: p.onPageChange, hrefFor: p.hrefFor, enabled,
+    modifier: narrow ? Modifier.css({ "min-width": "0", "max-width": "100%" }).overrideWith(p.modifier) : p.modifier,
+    listModifier: narrow ? responsiveList(slots, arrows, size) : LIST,
   }, () => provideLooks({ paginationItem: { variant, shape, size, color, disableRipple, textStyle, contentPadding, colors, parts } }, () => {
     if (p.showFirstButton) place("first");
     if (!p.hidePrevButton) place("previous");

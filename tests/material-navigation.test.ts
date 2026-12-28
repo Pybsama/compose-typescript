@@ -347,6 +347,21 @@ describe("Pagination", () => {
     }
   });
 
+  it("lets a centered row shrink to its parent", () => {
+    const draw = () => Pagination({ page: 4, count: 12 });
+    expect(stylesOf(draw, "nav")).toMatchObject({ "min-width": "0", "max-width": "100%" });
+    expect(stylesOf(draw, "ul")).toMatchObject({ width: "342px", "max-width": "100%" });
+  });
+
+  it("leaves room for three-digit numbers as well as the first and last buttons", () => {
+    const draw = (page: number, count: number) => () => Pagination({ page, count, size: "large", showFirstButton: true, showLastButton: true });
+    // Eleven places take at least 46px each. The last number, 100, needs one more digit.
+    expect(stylesOf(draw(1, 100), "ul").width).toBe("round(up, 506px + 1ch, 1px)");
+    expect(stylesOf(draw(115, 125), "ul").width).toBe("round(up, 506px + 4ch, 1px)");
+    // The browser can reuse the rules in the exported page only with a valid CSS marker.
+    expect(render(draw(1, 100)).css).toMatch(/--k-css-material-pages-[\w-]+:1/);
+  });
+
   it("leaves an explicit sibling count alone, also from the theme", () => {
     for (const siblingCount of [0, 1, 2]) {
       const { html } = render(() => MaterialTheme({ components: { pagination: { siblingCount } } }, () => Pagination({ page: 5, count: 20 })));
