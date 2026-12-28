@@ -1249,7 +1249,7 @@ type SelectOptionGroup: label: string; options: readonly SelectOption[]; enabled
 type SelectState: label: string; isEnabled: boolean; selected?: SelectOption
 type SemanticsProps: label?: string; description?: string; stateDescription?: string; role?: string; heading?: boolean | 1 | 2 | 3 | 4 | 5 | 6; liveRegion?: "polite" | "assertive"; selected?: boolean; checked?: boolean | "mixed"; disabled?: boolean; expanded?: boolean; hidden?: boolean
 type SemanticsProps: invalid?: boolean; progress?: { value?: number; min?: number; max?: number }; actions?: string[]
-type ServerLoadContext: request: Request; cookies: Cookies; response: { status: number; headers: Headers }; get: <T>(value: RequestValue<T>) => T; params: Params; locale: string; signal: AbortSignal
+type ServerLoadContext: request: Request; cookies: Cookies; response: { status: number; headers: Headers }; get: <T>(value: RequestValue<T>) => T; clientAddress: string | null; params: Params; locale: string; signal: AbortSignal
 type ServerPaging: page: number; pageSize: number; totalItems: number; labels: PaginationLabels; hrefFor?: (page: number) => string; onPageChange?: (page: number) => void; pageSizes?: readonly number[]; onPageSizeChange?: (pageSize: number) => void; siblings?: number; sort?: SortOrder | null
 type ServerPaging: onSortChange?: (sort: SortOrder | null) => void
 type SeveralChoices: value: readonly Id[]; onValueChange: (ids: Id[], options: T[]) => void; maxChosen?: number

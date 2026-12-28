@@ -1,4 +1,4 @@
-import type { ComposeApp } from "../app/create-app.ts";
+import type { ComposeApp, RequestOrigin } from "../app/create-app.ts";
 import { setCaching } from "../app/caching.ts";
 import { RequestCookies } from "../app/cookies.ts";
 import { isFromThisSite } from "../app/incoming.ts";
@@ -21,7 +21,7 @@ export interface ServerOptions {
 /** For the plugin and the request handler. */
 export interface ComposeServer {
   hasApi: boolean;
-  handle(app: ComposeApp, request: Request, files: BuiltFiles, onError?: ErrorHandler): Promise<Response>;
+  handle(app: ComposeApp, request: Request, files: BuiltFiles, onError?: ErrorHandler, from?: RequestOrigin): Promise<Response>;
   /** Fails when middleware looks as if it protects a page that never reaches the server. */
   check(app: ComposeApp): Promise<void>;
 }
@@ -82,7 +82,7 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
   return {
     hasApi,
 
-    async handle(app, given, files, onError) {
+    async handle(app, given, files, onError, { clientAddress = null } = {}) {
       const url = new URL(given.url);
       const bare = normalizePath(stripBase(url.pathname));
       const isApi = hasApi && (bare === "/api" || bare.startsWith("/api/"));
@@ -103,16 +103,16 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
         const cookies = new RequestCookies(request);
         const { get, set } = new RequestValues();
-        const context: MiddlewareContext = { request, cookies, signal, get, set, path: isApi ? bare : app.pathOf(url.pathname), kind: isApi ? "api" : "page" };
+        const context: MiddlewareContext = { request, cookies, signal, get, set, clientAddress, path: isApi ? bare : app.pathOf(url.pathname), kind: isApi ? "api" : "page" };
 
         const answer = async (): Promise<Response> => {
-          if (!isApi) return app.handle(request, files, onError, { cookies, get });
+          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress });
           if (!route) return jsonAnswer({ error: "Not found" }, 404);
-          return answerApi(route, { request, cookies, signal, get, params: found!.params }).catch(fail);
+          return answerApi(route, { request, cookies, signal, get, clientAddress, params: found!.params }).catch(fail);
         };
         /** What redirect(), notFound(), and errors in middleware mean. */
         const leave = async (error: unknown): Promise<Response> => {
-          if (!isApi) return app.handle(request, files, onError, { cookies, get, thrown: { error } });
+          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress, thrown: { error } });
           // Whoever asks an API cannot do anything with a page.
           if (error instanceof RedirectError) return jsonAnswer({ redirect: error.href }, 401);
           return error instanceof NotFoundError ? jsonAnswer({ error: "Not found" }, 404) : fail(error);

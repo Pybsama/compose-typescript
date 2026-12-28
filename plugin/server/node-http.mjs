@@ -10,6 +10,15 @@ const pathOf = (url) => {
   return pathname + search;
 };
 
+/**
+ * Every proxy adds whom it was asked by to X-Forwarded-For, at the end. What is in front of that was sent by the visitor, who can write
+ * anything, so it takes the number of proxies to know which one to believe.
+ */
+export const clientAddressOf = (req, proxies = 0) => {
+  const passed = String(req.headers["x-forwarded-for"] ?? "").split(",").map((one) => one.trim()).filter(Boolean);
+  return (proxies > 0 ? passed.at(-proxies) : undefined) ?? req.socket?.remoteAddress ?? null;
+};
+
 /** `origin` is the public address, for servers behind a proxy. */
 export const toRequest = (req, { origin, url = req.url } = {}) => {
   const headers = new Headers();

@@ -22,7 +22,7 @@ import { fillTemplate, patternSource, preloadFonts, preloadScript, preloadTags, 
 const LOAD_TIMEOUT_MS = 30_000;
 
 /** Extra for load() on pages made per request. */
-export type RequestContext = Pick<ServerLoadContext, "request" | "cookies" | "response" | "get">;
+export type RequestContext = Pick<ServerLoadContext, "request" | "cookies" | "response" | "get" | "clientAddress">;
 
 export interface ServerPage extends RenderedPage {
   hasData: boolean;

@@ -13,3 +13,6 @@ export class RequestValues {
   };
   readonly set = <T>(value: RequestValue<T>, next: T): void => void this.values.set(value, next);
 }
+
+/** The number that scripts and styles inside this page need, or "" without a policy that asks for one. See contentSecurityPolicy(). */
+export const ScriptNonce: RequestValue<string> = { initial: () => "" };

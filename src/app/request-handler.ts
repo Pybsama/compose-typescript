@@ -1,7 +1,7 @@
 import { downloadPage } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { renderingOf, type RouteMatch } from "../router/routes.ts";
-import { RequestValues } from "../router/request-values.ts";
+import { RequestValues, ScriptNonce } from "../router/request-values.ts";
 import { stripBase, withBase } from "../router/urls.ts";
 import type { ErrorMoment } from "../runtime/error-report.ts";
 import { tell, type ErrorHandler } from "../runtime/failures.ts";
@@ -13,7 +13,7 @@ import { Refusal } from "./incoming.ts";
 import { answerOf, readForm, wantsAnswer } from "./page-actions.ts";
 import { DATA_FILE, pageAddress } from "./payload.ts";
 import type { RequestContext, ServerParts } from "./server-app.ts";
-import { fillTemplate, type BuiltFiles } from "./template.ts";
+import { fillTemplate, noncedHead, noncedTemplate, type BuiltFiles } from "./template.ts";
 
 const LOAD_TIMEOUT_MS = 30_000;
 const HTML = "text/html; charset=utf-8";
@@ -55,13 +55,15 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
 
   /** Sends the layout at once, and the page in the same answer when load() is done. */
   const stream = async (match: RouteMatch, files: BuiltFiles, context: RequestContext, controller: AbortController, onError: Report) => {
+    const nonce = context.get(ScriptNonce);
+    const mark = nonce && ` nonce="${nonce}"`;
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
     const shared = loadLayout(match.locale, signal);
     const loading = loadAll(match, shared, signal, context, onError);
     loading.catch(() => {}); // the same failure surfaces on the next line
     const { layout } = await shared;
     const shell = await render(match, { status: 200, layout }, files, { isWaiting: true });
-    const [start, end] = fillTemplate(files.template, { ...shell, html: `${shell.html}</div>${STREAM_MARK}` }).split(`${STREAM_MARK}</div>`);
+    const [start, end] = fillTemplate(noncedTemplate(files.template, nonce), { ...shell, head: noncedHead(shell.head, nonce), html: `${shell.html}</div>${STREAM_MARK}` }).split(`${STREAM_MARK}</div>`);
     const encoder = new TextEncoder();
 
     return new ReadableStream<Uint8Array>({
@@ -76,11 +78,11 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
           isLoaded = true;
           if (loaded.redirect) {
             const target = JSON.stringify(loaded.redirect).replace(/</g, "\\u003c");
-            send(`<script>location.replace(${target})</script>${end}`);
+            send(`<script${mark}>location.replace(${target})</script>${end}`);
           } else {
             const { page } = await document(match, loaded, files, onError);
-            send(`<template id="compose-typescript-page">${page.html}</template><style id="compose-typescript-next-css" media="not all">${page.css}</style>` +
-              `<script>${SHOW_PAGE}</script>${page.data}${end}`);
+            send(`<template id="compose-typescript-page">${page.html}</template><style${mark} id="compose-typescript-next-css" media="not all">${page.css}</style>` +
+              `<script${mark}>${SHOW_PAGE}</script>${page.data}${end}`);
           }
         } catch (error) {
           if (!controller.signal.aborted) {
@@ -124,7 +126,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
       const pageUrl = new URL((isData ? withBase(path.slice(0, -DATA_FILE.length)) || "/" : url.pathname) + url.search, url);
       const cookies = around?.cookies ?? new RequestCookies(request);
       const context: RequestContext = {
-        request: isData ? new Request(pageUrl, { headers: request.headers, signal: request.signal }) : request, cookies, response: answer, get: around?.get ?? new RequestValues().get,
+        request: isData ? new Request(pageUrl, { headers: request.headers, signal: request.signal }) : request, cookies, response: answer, get: around?.get ?? new RequestValues().get, clientAddress: around?.clientAddress ?? null,
       };
       const cacheControl = isPerRequest && !isPost ? module?.cacheControl : undefined;
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
@@ -189,7 +191,8 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
       // What load() chose, e.g. 410 or 403, unless the page did not come about.
       if (payload.status !== 200) answer.status = payload.status;
       setCaching(answer, payload.status === 200 ? cacheControl : undefined, cookies);
-      return respond(fillTemplate(files.template, page), HTML);
+      const nonce = context.get(ScriptNonce);
+      return respond(fillTemplate(noncedTemplate(files.template, nonce), { ...page, head: noncedHead(page.head, nonce) }), HTML);
     } catch (error) {
       if (error instanceof Refusal) return new Response(error.message, { status: error.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
       onError(error, during, false);

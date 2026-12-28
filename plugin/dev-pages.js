@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPageFile } from "./page-exports.js";
 import { serverFileOf } from "./server-file.js";
-import { sendResponse, toRequest } from "./server/node-http.mjs";
+import { clientAddressOf, sendResponse, toRequest } from "./server/node-http.mjs";
 
 /** Names composables and where they were, for errors on the server. */
 const ERROR_REPORTS = fileURLToPath(new URL("../src/runtime/error-report.ts", import.meta.url));
@@ -47,7 +47,8 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
       const template = await server.transformIndexHtml(url, await readFile(join(root, "index.html"), "utf8"));
       const { request, abort } = toRequest(req, { url });
       const [files, own] = [{ template, pages: {}, texts: {}, lazy: {} }, await loadServer()];
-      let response = await (own ? own.handle(app, request, files, onError) : app.handle(request, files, onError));
+      const from = { clientAddress: clientAddressOf(req) };
+      let response = await (own ? own.handle(app, request, files, onError, from) : app.handle(request, files, onError, from));
       // The page asks for the reason as soon as it has the answer.
       await Promise.all(failing);
       if (during === "page" && response.status === 500 && response.headers.get("content-type")?.startsWith("text/plain")) {

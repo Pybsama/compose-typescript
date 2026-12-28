@@ -2,6 +2,7 @@ import { escapeHtml } from "../host/server.ts";
 import { withBase } from "../router/urls.ts";
 import type { Route } from "../router/routes.ts";
 import type { I18nConfig } from "../i18n/locale.ts";
+import { STYLE_ID } from "../style/css-registry.ts";
 import { safeJson } from "./head.ts";
 
 /** What the plugin knows after the browser bundle was written. Addresses include the base. */
@@ -31,6 +32,15 @@ export const fillTemplate = (template: string, { html, head, lang }: RenderedPag
     .replace("</head>", () => `${head}</head>`)
     .replace(ROOT, () => `<div id="app">${html}</div>`);
 };
+
+/**
+ * For a policy that only allows scripts and styles with a number. What the app wrote into index.html is trusted. The head is made here, and
+ * everything in it that comes from data has its "<" escaped, so these can only be tags of the framework. The page itself is never touched.
+ */
+export const noncedTemplate = (template: string, nonce: string): string =>
+  nonce ? template.replace(/<(script|style)\b(?![^>]*\snonce=)/gi, `<$1 nonce="${nonce}"`) : template;
+export const noncedHead = (head: string, nonce: string): string =>
+  nonce ? head.replaceAll("<script>", `<script nonce="${nonce}">`).replace(`<style id="${STYLE_ID}"`, `<style nonce="${nonce}" id="${STYLE_ID}"`) : head;
 
 /** Lets the browser fetch the code of a page together with the start file, instead of after it. */
 export const preloadTags = (files: string[], template = ""): string =>

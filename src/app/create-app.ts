@@ -55,9 +55,14 @@ export interface PageInfo {
   addresses: string;
 }
 
-export interface AroundRequest {
-  cookies: RequestCookies;
-  get: ServerLoadContext["get"];
+/** What only the host knows about a request. */
+export interface RequestOrigin {
+  /** The IP address of the visitor. */
+  clientAddress?: string | null;
+}
+export interface AroundRequest extends RequestOrigin {
+  cookies?: RequestCookies;
+  get?: ServerLoadContext["get"];
   /** Middleware did not let the request through: redirect(), notFound(), or an error. */
   thrown?: { error: unknown };
 }

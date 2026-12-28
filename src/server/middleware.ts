@@ -2,7 +2,7 @@ import type { ServerLoadContext } from "../router/page.ts";
 import type { RequestValue } from "../router/request-values.ts";
 import { checkPattern } from "./addresses.ts";
 
-export interface MiddlewareContext extends Pick<ServerLoadContext, "request" | "cookies" | "signal" | "get"> {
+export interface MiddlewareContext extends Pick<ServerLoadContext, "request" | "cookies" | "signal" | "get" | "clientAddress"> {
   /** Without the folder of the site and without the language. The same for a page and for its data. */
   path: string;
   /** For what: a page, which includes its data and its forms, or a route in src/api. */

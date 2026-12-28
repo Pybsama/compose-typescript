@@ -37,6 +37,8 @@ export interface ServerLoadContext extends LoadContext {
   response: { status: number; headers: Headers };
   /** What middleware of src/server.ts found out: `get(CurrentUser)`. See requestValueOf(). */
   get: <T>(value: RequestValue<T>) => T;
+  /** The IP address of the visitor, for limits. null when the host does not tell. Behind a proxy, set TRUST_PROXY. */
+  clientAddress: string | null;
 }
 /** What came back with a form that was not taken. */
 export interface PostedForm {

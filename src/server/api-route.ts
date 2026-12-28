@@ -74,7 +74,7 @@ const reader = (request: Request, maxBytes: number): ApiContext["readBody"] => a
   return result.value;
 };
 
-export interface ApiRequest extends Pick<ServerLoadContext, "request" | "signal" | "get"> {
+export interface ApiRequest extends Pick<ServerLoadContext, "request" | "signal" | "get" | "clientAddress"> {
   cookies: RequestCookies;
   params: Params;
 }
