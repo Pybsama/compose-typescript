@@ -61,10 +61,10 @@ Use the design system that the project already imports, and do not mix two. Both
 
 ## Look a name up before you use it
 
-`references/api/` has every public name with its options, one file per import: `ui-date.md` is `compose-typescript/ui/date`, `framework.md` is `compose-typescript`. The files are long, so search and do not read them. Every line begins with its name. Run this in the folder of this skill:
+`references/api/` has every public name with its options, one file per import: `ui-date.md` is `compose-typescript/ui/date`, `framework.md` is `compose-typescript`. The files are long, so search and do not read them. Every line begins with its name, or with `type` and the name. Run this in the folder of this skill:
 
 ```bash
-grep -rE "^(TextField|Table|Modifier.padding)\b" references/api   # options of names you know
+grep -rE "^(type )?(TextField|Table|Modifier.padding)\b" references/api   # options of names you know
 grep -rioE "^[a-z.]*(date|calendar)[a-z]*\(" references/api        # which names there are
 ```
 

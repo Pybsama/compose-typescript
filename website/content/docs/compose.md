@@ -417,7 +417,7 @@ TypeScript complains when an argument is missing, so a mistake shows up before t
 | `collectAsLazyPagingItems()` | `InfiniteList({ pager })` with a [`Pager`](/docs/lists#page-by-page) |
 | `AnnotatedString` | `RichText` with several `Text` inside |
 | `MaterialTheme` | `ComposeUiTheme` |
-| `headlineMedium`, `titleMedium`, `bodyMedium`, `labelMedium` | `headline`, `title`, `body`, and `label` of `Typography` |
+| `headlineMedium`, `titleMedium`, `bodyMedium`, `labelMedium` | `headline`, `title`, `body`, and `label` of `Typography`. Each has a smaller one, such as `titleSmall`. Only `bodyLarge` and `labelLarge` are larger |
 | `stringResource(R.string.title)` | `stringResource("title")`, which you [make once](/docs/languages) with `createStringResources()` |
 | `painterResource`, `AsyncImage` | `Image({ src })` |
 | `WindowSizeClass` | `Modifier.md()` and `visibleIn()`, or `rememberIsScreenFrom("md")` |

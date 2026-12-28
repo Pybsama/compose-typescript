@@ -7,6 +7,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 ### Added
 
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
+- Two skills for AI assistants, `convert-from-jetpack-compose` and `convert-from-react`, convert a project one screen at a time.
 - The page Coming from Compose has a whole screen in Kotlin and in TypeScript, and says what takes the place of NavHost, Retrofit, Room, and Hilt.
 - A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
 
@@ -16,6 +17,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Repaired
 
+- `autofocus` of a field that appears did nothing after a click beside the controls, when the page had been opened through a link.
+- `keepFocusInside()` lost the focus when a row with `animateItem()` was removed. The next row gets it now, as without the animation.
 - Screen readers now have a heading for the column of row details buttons. Set `labels.detailsHeader` to give it a name, or the table uses `labels.details` with its caption.
 - A data table with local paging and offered page sizes that do not include 20, such as `[10, 25, 50]`, began with 20 rows. It now begins with the first offered size, unless `initialPageSize` was given.
 - A test of an app could fail with `window is not defined` when it ended right after a drag or a long press.
