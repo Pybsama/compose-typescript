@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `rateLimit()` and `createRateLimiter()`, and `contentSecurityPolicy()`, in `compose-typescript/server`. `load()`, actions, and routes know the `clientAddress` of the visitor; behind a proxy, set `TRUST_PROXY=1`.
 - `router.back()` goes to the page before this one, and to a page of your choice for people who opened this one through a link.
 - `rememberViewModel(id, () => new TaskViewModel(id))`: with another `id`, the ViewModel is cleared and made anew.
 - `compose-typescript/storage` with `storedStateOf()`: a state that is still there after the browser was closed. It follows other tabs, checks what it reads, converts old values, and works in memory when the browser refuses. `clearStoredState()` forgets everything when somebody signs out.
@@ -22,6 +23,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Repaired
 
+- Compose UI `Slider` was only as wide as its label inside a `Column` when it had `...form.field("volume")` or a `supportingText`.
+- TypeScript did not know that nothing runs after `redirect()` and `notFound()`.
 - `Modifier.horizontalScroll()`, `LazyRow`, and `HorizontalPager` could not scroll inside a `Column` or a `Box`, and made the page too wide. They now take the room that there is.
 - `Rules.required()` let a number pass that is `NaN`.
 - `autofocus` of a field that appears did nothing after a click beside the controls, when the page had been opened through a link.

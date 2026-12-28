@@ -32,6 +32,7 @@ const readExports = (ast) => {
  */
 export const keepOnServer = (serverEntry) => {
   let root;
+  let isTest = false;
   const isServerFile = (id) => {
     if (!root) return false;
     const file = id.split("?")[0];
@@ -47,9 +48,13 @@ export const keepOnServer = (serverEntry) => {
   return {
     name: "compose-typescript:server-only",
     enforce: "post",
-    configResolved(config) { root = config.root; },
+    configResolved(config) {
+      root = config.root;
+      isTest = config.plugins.some(({ name }) => name === "vitest" || name.startsWith("vitest:"));
+    },
     transform(code, id) {
-      if (this.environment.config.consumer !== "client" || !isServerFile(id)) return null;
+      // A test looks like a browser, and is where code of the server gets tested.
+      if (isTest || this.environment.config.consumer !== "client" || !isServerFile(id)) return null;
       const { names, passedOn } = readExports(this.parse(code));
       const message = JSON.stringify(`${nameOf(id)} only runs on the server. ${HINT}`);
       return {
