@@ -222,6 +222,15 @@ describe("input", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("autofocus takes the focus from <main>, which has it after a page was opened", () => {
+    const main = document.body.appendChild(document.createElement("main"));
+    main.tabIndex = -1;
+    main.focus();
+    expect(document.activeElement).toBe(main);
+    show(() => TextField({ label: "x", value: "", onValueChange: () => {}, autofocus: true }));
+    expect(document.activeElement).toBe($("input"));
+    main.remove();
+  });
   it("autofocus takes the focus, unless someone is already typing elsewhere", () => {
     const other = document.createElement("input");
     document.body.append(other);
