@@ -53,6 +53,27 @@ PORT=3000 ORIGIN=https://example.com node dist-server/server.mjs
 
 This serves both, with Node or Bun. Behind a proxy, add `TRUST_PROXY=1`, see [Limits](/docs/server#limits). For a host that runs functions, `dist-server/handler.mjs` exports a `handler` that takes a `Request` and gives a `Response`. Serve `dist` as files and send everything else there.
 
+## On Vercel, Netlify, or Cloudflare
+
+These hosts run functions instead of a program of yours. Say which one it is, and the build writes what it expects:
+
+```ts vite.config.ts
+import composeTs from "compose-typescript/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({ plugins: [composeTs({ deployTo: "vercel" })] });
+```
+
+| `deployTo` | The build also writes | Then |
+|---|---|---|
+| `"vercel"` | `.vercel/output` | Vercel takes it by itself, or run `vercel deploy --prebuilt` |
+| `"netlify"` | `.netlify/v1/functions` | set `publish = "dist"` in `netlify.toml` |
+| `"cloudflare"` | `dist-server/wrangler.json` | `wrangler deploy --config dist-server/wrangler.json` |
+
+Ignore `.vercel` and `.netlify` in git. A site whose pages are all exported does not need this: publish `dist`.
+
+> Functions start and stop all the time, and several run next to each other. What a file keeps in memory, such as the counts of `createRateLimiter`, is not shared and does not stay. Cloudflare has no files on a disk either.
+
 ## An app in the browser
 
 `createApp({ rendering: "app" })` writes one empty `index.html` for all addresses, and every page renders on the device. The host has to answer every address with that file. There is no `load()` here, because there is no server to run it; load data in a [ViewModel](/docs/architecture).

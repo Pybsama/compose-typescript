@@ -131,6 +131,31 @@ export const createServerApp = (app: AppParts): ComposeApp => {
   const shellHead = (page: ActivePage): string =>
     typeof page.route?.module?.meta === "object" ? renderHead(buildHead(page, app)) : `<title>${escapeHtml(site?.name ?? "")}</title>`;
 
+  const answer = createRequestHandler(parts);
+
+  const hasLiveSitemap = () => routes.some((r) => typeof r.module?.sitemap === "function" && renderingOf(r) === "server");
+  const entriesOf = (exported: string[]): SitemapEntry[] => {
+    const onServer = routes.filter((r) => renderingOf(r) === "server" && !isDynamic(r)).flatMap((r) => localized(r.pattern).map((l) => l.url));
+    return [...exported, ...onServer].flatMap((url): SitemapEntry[] => {
+      const match = resolve(url);
+      const { meta, sitemap } = match.route!.module ?? {};
+      // A meta() that depends on data is not called here, so noindex has to be a plain object.
+      if (sitemap === false || (typeof meta === "object" && metaOf({ ...match, data: undefined }).noindex)) return [];
+      return [{ url, alternates: localized(match.path) }];
+    });
+  };
+  /** Pages with a name in brackets, of which only the app knows which there are. */
+  const liveEntries = async (signal: AbortSignal): Promise<SitemapEntry[]> => {
+    const lists = routes.filter((r) => renderingOf(r) === "server" && isDynamic(r)).flatMap((route) => {
+      const list = route.module?.sitemap;
+      return typeof list !== "function" ? [] : i18n.locales.map(async (locale) => (await list({ locale, signal })).map(({ params, lastModified }): SitemapEntry => {
+        const path = fillPattern(route, params);
+        return { url: joinLocale(path, locale, i18n), lastModified, alternates: localized(path) };
+      }));
+    });
+    return (await Promise.all(lists)).flat();
+  };
+
   return {
     // Asked for after the pages were read, because only then every theme is known.
     get colors() { return barColorsOf(addDesignSystems(createRegistry(style))); },
@@ -186,20 +211,22 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
     renderPage: (url, payload, files) => parts.render(resolve(url), payload, files),
 
-    siteFiles(urls): Record<string, string> {
-      if (!site?.url) return {};
-      const onServer = routes.filter((r) => renderingOf(r) === "server" && !isDynamic(r)).flatMap((r) => localized(r.pattern).map((l) => l.url));
-      const entries = [...urls, ...onServer].flatMap((url): SitemapEntry[] => {
-        const match = resolve(url);
-        // A meta() that depends on data is not called here, so noindex has to be a plain object.
-        const meta = match.route!.module?.meta;
-        if (typeof meta === "object" && metaOf({ ...match, data: undefined }).noindex) return [];
-        return [{ url, alternates: localized(match.path) }];
-      });
-      return { "sitemap.xml": renderSitemap(site, entries), "robots.txt": renderRobots(site) };
-    },
+    siteFiles: (urls): Record<string, string> => (site?.url
+      ? { ...(!hasLiveSitemap() && { "sitemap.xml": renderSitemap(site, entriesOf(urls)) }), "robots.txt": renderRobots(site) }
+      : {}),
 
-    handle: createRequestHandler(parts),
+    async handle(request, files, onError, around) {
+      if (site?.url && request.method === "GET" && stripBase(new URL(request.url).pathname) === "/sitemap.xml" && !around?.thrown) {
+        await downloadAll();
+        if (hasLiveSitemap()) {
+          const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
+          return new Response(renderSitemap(site, [...entriesOf(files.exported ?? []), ...(await liveEntries(signal))]), {
+            headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+          });
+        }
+      }
+      return answer(request, files, onError, around);
+    },
     fillTemplate,
   };
 };

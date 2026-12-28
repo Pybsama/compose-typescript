@@ -6,6 +6,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `composeTs({ deployTo: "vercel" })`, `"netlify"`, or `"cloudflare"` writes what these hosts expect of a site with a server part.
+- `export const sitemap = false` keeps a page out of `sitemap.xml`, and a function lists the addresses of a page that is made per request.
 - `rateLimit()` and `createRateLimiter()`, and `contentSecurityPolicy()`, in `compose-typescript/server`. `load()`, actions, and routes know the `clientAddress` of the visitor; behind a proxy, set `TRUST_PROXY=1`.
 - `router.back()` goes to the page before this one, and to a page of your choice for people who opened this one through a link.
 - `rememberViewModel(id, () => new TaskViewModel(id))`: with another `id`, the ViewModel is cleared and made anew.

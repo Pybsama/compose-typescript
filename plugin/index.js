@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBundleReport } from "./bundle-report.js";
@@ -18,14 +19,16 @@ import { stripLogs } from "./strip-logs.js";
 import { stripServerExports } from "./strip-server-exports.js";
 import { transformComposables } from "./transform-composables.js";
 import { SERVER_BUNDLE, serverFileOf } from "./server-file.js";
-import { writeSite } from "./write-site.js";
+import { checkDeployTo, writeDeployment } from "./deploy.js";
+import { serverDirOf, writeSite } from "./write-site.js";
 
 export { transformComposables };
 
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false, deployTo } = {}) => {
+  checkDeployTo(deployTo);
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -187,6 +190,8 @@ const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.
         // After a failed build there is nothing to export, and a second error would hide the first.
         if (config.command !== "build" || config.build.ssr || !prerender || !isWritten || error) return;
         await writeSite(config, { lazyCode, pwa, report, entry, plugins: () => composeTs({ entry, server: serverEntry, prerender: false, debugLogs }) });
+        const serverDir = serverDirOf(config);
+        await writeDeployment(deployTo, config, { outDir: resolve(config.root, config.build.outDir), serverDir, hasServer: existsSync(join(serverDir, "handler.mjs")) });
       },
     },
   ];

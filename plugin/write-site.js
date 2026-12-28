@@ -179,7 +179,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
       if (rendering === "export") config.logger.warn(`  Skipped: ${pattern} has no staticPaths()`);
     }
     const needsFallback = !hasServer && skipped.some((pattern) => routes.find((r) => r.pattern === pattern).rendering === "browser");
-    if (hasServer) await writeServer(config, bundle, files);
+    if (hasServer) await writeServer(config, bundle, { ...files, exported });
     if (needsFallback) {
       await write("200.html", app.fillTemplate(template, shell));
       config.logger.warn("  Some pages render in the browser for addresses that are not known here. Let the host answer those with 200.html.");

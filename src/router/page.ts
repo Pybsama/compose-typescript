@@ -116,7 +116,15 @@ export interface PageModule {
   Placeholder?: (props: PageProps<any>) => void;
   /** Required for dynamic routes so they can be exported to HTML. */
   staticPaths?: ((context: { locale: string; signal: AbortSignal }) => Params[] | Promise<Params[]>) | true;
+  /**
+   * `false` keeps the page out of sitemap.xml. A page with a name in brackets and `rendering = "server"` lists its addresses here, and
+   * sitemap.xml is then made when a search engine asks for it.
+   */
+  sitemap?: SitemapPaths | false | true;
 }
+/** `lastModified` is a day such as "2026-12-28", or a time in the ISO format. */
+export interface SitemapPath { params: Params; lastModified?: string }
+export type SitemapPaths = (context: { locale: string; signal: AbortSignal }) => SitemapPath[] | Promise<SitemapPath[]>;
 
 /** Data for one page, embedded in its HTML or stored as data.json. */
 export interface PagePayload {

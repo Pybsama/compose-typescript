@@ -97,6 +97,11 @@ export interface ComposeTsOptions {
    * `dist-report.json`. Defaults to false.
    */
   bundleReport?: boolean;
+  /**
+   * For a site with a server part on a host that runs functions. The build also writes `.vercel/output`, `.netlify/v1/functions`, or
+   * `dist-server/wrangler.json`. Not needed for a program of your own, and not when every page is exported.
+   */
+  deployTo?: "vercel" | "netlify" | "cloudflare";
 }
 declare const composeTs: (options?: ComposeTsOptions) => Plugin[];
 export default composeTs;

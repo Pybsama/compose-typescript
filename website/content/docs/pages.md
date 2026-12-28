@@ -100,6 +100,16 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 
 ## Search engines
 
-With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
+With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
+
+A page with a name in brackets and `rendering = "server"` lists its addresses itself. `sitemap.xml` is then made when a search engine asks for it:
+
+```ts src/pages/products/[slug].ts
+import { type SitemapPaths } from "compose-typescript";
+import { listProducts } from "../../data/products.ts";
+
+export const rendering = "server";
+export const sitemap: SitemapPaths = async () => (await listProducts()).map(({ slug, changedAt }) => ({ params: { slug }, lastModified: changedAt }));
+```
 
 A site in a folder, such as `example.com/docs/`, needs the `base` option of Vite. `Link` adds it to addresses, and `publicUrl("/logo.svg")` does the same for files in the public folder.

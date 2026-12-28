@@ -7,6 +7,9 @@ declare module "*/data/projects.ts" {
   export const listProjects: () => Promise<Project[]>;
   export const findProject: (slug: string, signal: AbortSignal) => Promise<Project | null>;
 }
+declare module "*/data/products.ts" {
+  export const listProducts: () => Promise<{ slug: string; changedAt: string }[]>;
+}
 declare module "*/server/notes.ts" {
   interface Note { text: string }
   export const notes: { find: (id: string) => Promise<Note | null>; save: (id: string, note: Note) => Promise<Note>; remove: (id: string) => Promise<void> };

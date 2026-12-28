@@ -199,6 +199,7 @@ export const load = ({ request, cookies, response }: ServerLoadContext) => {
 `vite build` writes the public files to `dist` and the server part to `dist-server`. Ignore both in git, and never make `dist-server` public. `composeTs({ bundleReport: true })` also says what each page downloads, and writes `dist-report.json`.
 
 - **Node or Bun:** `PORT=3000 ORIGIN=https://example.com node dist-server/server.mjs` serves both.
+- **Vercel, Netlify, Cloudflare:** `composeTs({ deployTo: "vercel" })` writes what they expect.
 - **Edge runtimes:** deploy `dist-server/handler.mjs`, which has `export default { fetch }` and `export const handler`. Serve `dist` as static files, and send everything that is not a file to the handler.
 
 ### ViewModel and network
