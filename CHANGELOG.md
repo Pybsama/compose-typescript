@@ -7,6 +7,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 ### Added
 
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
+- The page Coming from Compose has a whole screen in Kotlin and in TypeScript, and says what takes the place of NavHost, Retrofit, Room, and Hilt.
 - A Coming from React guide compares the same screen and maps familiar React APIs to Compose TypeScript.
 
 ### Changed
