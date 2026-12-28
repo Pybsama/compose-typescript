@@ -133,8 +133,9 @@ export interface PagePayload {
 }
 
 export class NotFoundError extends Error {}
+// The types are written on the names, because only then TypeScript knows that nothing after a call runs.
 /** Call inside load() when the data does not exist, to show the 404 page. */
-export const notFound = (): never => {
+export const notFound: () => never = () => {
   throw new NotFoundError("Page not found");
 };
 
@@ -147,7 +148,7 @@ export class RedirectError extends Error {
  * Call inside load() to send the visitor elsewhere: a path within the site ("/sign-in", in the language of the page)
  * or a full address. Check addresses that come from the visitor first, or others can use the site to send people away.
  */
-export const redirect = (href: string, status: 301 | 302 | 303 | 307 | 308 = 302): never => {
+export const redirect: (href: string, status?: 301 | 302 | 303 | 307 | 308) => never = (href, status = 302) => {
   // Browsers drop tabs and line breaks, which makes "//elsewhere" out of "/<tab>/elsewhere".
   if (!/^(\/(?![/\\])|https?:\/\/)[^\t\r\n]*$/i.test(href)) throw new Error(`redirect() needs a path such as "/sign-in" or a full address, not "${href}"`);
   throw new RedirectError(href, status);

@@ -212,3 +212,9 @@ it("a file in src/api without a route says so", async () => {
   expect((await ask(createServer({ api: { "./api/x.ts": { get: () => 1 } } }), "/api/x", {}, heard)).status).toBe(500);
   expect(heard.mock.calls[0][0].message).toBe('./api/x.ts needs "export default apiRoute({ ... })".');
 });
+
+it("TypeScript knows that nothing runs after redirect() and notFound()", () => {
+  const read = (name: string | null): number => { if (!name) redirect("/"); return name.length; };
+  const find = (name: string | null): number => { if (!name) notFound(); return name.length; };
+  expect([read("ab"), find("abc")]).toEqual([2, 3]);
+});

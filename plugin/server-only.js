@@ -26,18 +26,20 @@ const readExports = (ast) => {
 };
 
 /**
- * What is in src/server.ts, src/server, and src/api never gets into the browser, whatever imports it. A page imports such files for its
+ * What is in src/server.ts, src/server, and next to a server file src/api, never gets into the browser, whatever imports it. A page imports such files for its
  * load() and its actions, which are taken out of the browser code, but the import stays, and with it whatever the file does on its own,
  * such as opening a database. So the browser gets a stand-in with the same names. Nothing of it is left in a build that does not use it.
  */
 export const keepOnServer = (serverEntry) => {
   let root;
   const isServerFile = (id) => {
+    if (!root) return false;
     const file = id.split("?")[0];
-    if (!root || !serverFileOf(root, serverEntry)) return false;
     const path = `/${relative(root, file).replaceAll("\\", "/")}`;
     const folder = serverEntry.replace(/[^/]*$/, "");
-    return path === serverEntry || path.startsWith(`${serverEntry.replace(/\.\w+$/, "")}/`) || path.startsWith(`${folder}api/`);
+    if (path === serverEntry || path.startsWith(`${serverEntry.replace(/\.\w+$/, "")}/`)) return true;
+    // Without a server file it can be the code that asks an API, which belongs into the browser.
+    return path.startsWith(`${folder}api/`) && serverFileOf(root, serverEntry) !== null;
   };
   const nameOf = (id) => relative(root, id.split("?")[0]).replaceAll("\\", "/");
   const HINT = "Use it only in load(), staticPaths(), actions, and src/api.";

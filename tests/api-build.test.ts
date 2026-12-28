@@ -43,11 +43,11 @@ describe("src/server.ts in a build", () => {
 });
 
 /** With pages that are written for one test only. Inside the fixture folder, because "compose-typescript" is found from there. */
-const buildWith = async (files: Record<string, string>) => {
+const buildWith = async (files: Record<string, string | null>) => {
   const root = await mkdtemp(join(import.meta.dirname, "fixture/.api-"));
   try {
     await cp(fixture("api"), root, { recursive: true, filter: (file) => !file.includes("node_modules") });
-    for (const [file, code] of Object.entries(files)) await writeFile(join(root, "src", file), code);
+    for (const [file, code] of Object.entries(files)) await (code === null ? rm(join(root, "src", file)) : writeFile(join(root, "src", file), code));
     await (await buildFixture(root)).dispose();
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -60,6 +60,13 @@ describe("mistakes that would let people in", () => {
     const page = `${PAGE}const AccountPage = () => Text("a");\nexport default AccountPage;`;
     await expect(buildWith({ "pages/account/index.ts": page })).rejects.toThrow(/Middleware is on "\/account\/\*\*", which includes \/account\. That page is exported to a file/);
     await expect(buildWith({ "pages/account/index.ts": `export const rendering = "browser";\n${page}` })).rejects.toThrow(/includes \/account\. That page is made in the browser/);
+  }, 60_000);
+
+  it("src/server is for the server in a project without src/server.ts too, and src/api is not", async () => {
+    const page = (file: string, name: string) => `${PAGE}import { ${name} } from "../${file}";\nconst HomePage = () => Text(${name});\nexport default HomePage;`;
+    const files = { "server.ts": null, "pages/account/index.ts": `${PAGE}const AccountPage = () => Text("a");\nexport default AccountPage;` };
+    await expect(buildWith({ ...files, "pages/index.ts": page("server/session.ts", "VERSION") })).rejects.toThrow("only runs on the server");
+    await buildWith({ ...files, "api/client.ts": 'export const ADDRESS = "https://api.test";', "pages/index.ts": page("api/client.ts", "ADDRESS") });
   }, 60_000);
 
   it("code of the server in a composable fails the build, and names who uses it", async () => {
