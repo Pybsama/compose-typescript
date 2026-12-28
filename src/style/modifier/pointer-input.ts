@@ -61,18 +61,18 @@ export const pointerInput = (key: unknown, block: (scope: PointerInputScope) => 
 
 /** Browsers send a click after a drag or a long press. This stops that one, for the element and everything around it. */
 export const swallowNextClick = (): void => {
-  // Kept, because a test can be over and take its window away before the time is up.
-  const page = window;
+  // A test can be over before the time is up. Its window, or removeEventListener() of it, is gone then, but the signal still works.
+  const controller = new AbortController();
   const done = () => {
     clearTimeout(timer);
-    page.removeEventListener("click", stop, true);
+    controller.abort();
   };
   const stop = (e: Event) => {
     e.preventDefault();
     e.stopImmediatePropagation();
     done();
   };
-  page.addEventListener("click", stop, true);
+  window.addEventListener("click", stop, { capture: true, signal: controller.signal });
   // It comes right after pointerup or not at all.
   const timer = setTimeout(done, 50);
 };

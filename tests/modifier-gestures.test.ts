@@ -286,9 +286,9 @@ describe("transformable", () => {
   });
 });
 
-it("ends quietly when the test it belongs to is over, and its window gone", () => {
+it.each(["window", "removeEventListener"])("ends quietly when the test it belongs to is over, and its %s gone", (name) => {
   swallowNextClick();
-  vi.stubGlobal("window", undefined);
+  vi.stubGlobal(name, undefined);
   try {
     expect(() => vi.advanceTimersByTime(60)).not.toThrow();
   } finally {

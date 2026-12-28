@@ -43,6 +43,7 @@ export default ProjectPage;
 - The default export is the composable of the page.
 - `load()` gets the data.
 - `meta` is the title, the description, and what else belongs in the head. It is an object, or a function when it needs the data.
+- `actions` says what the server does with a [form of the page](/docs/forms#sent-to-the-page-itself).
 - `staticPaths()` lists the pages of a file with brackets in its name. Without it, the build does not know them and skips the file with a warning.
 
 ## Data at build time
@@ -94,10 +95,21 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 - `rememberRoute()` gives the path and the values from the brackets.
 - `rememberQuery("tab")` gives a value of the query, and follows it. It is empty in exported HTML, because that file is the same for every query.
 - `LocalRouter.current.navigate("/projects")` goes to a page from code, in the first language. `navigate(router.href("/projects"))` stays in the language of the page.
+- `LocalRouter.current.back()` goes to the page before this one, for a button in the page. Whoever came through a link from elsewhere has none, and goes to the first page instead, or to the one you name: `back(router.href("/projects"))`.
 - `rememberNavigationBlocker(hasChanges)` asks before someone leaves a page with unsaved changes, also for the back button.
 
 ## Search engines
 
-With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data.
+With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
+
+A page with a name in brackets and `rendering = "server"` lists its addresses itself. `sitemap.xml` is then made when a search engine asks for it:
+
+```ts src/pages/products/[slug].ts
+import { type SitemapPaths } from "compose-typescript";
+import { listProducts } from "../../data/products.ts";
+
+export const rendering = "server";
+export const sitemap: SitemapPaths = async () => (await listProducts()).map(({ slug, changedAt }) => ({ params: { slug }, lastModified: changedAt }));
+```
 
 A site in a folder, such as `example.com/docs/`, needs the `base` option of Vite. `Link` adds it to addresses, and `publicUrl("/logo.svg")` does the same for files in the public folder.

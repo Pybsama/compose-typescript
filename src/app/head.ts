@@ -11,6 +11,8 @@ export interface SiteConfig {
   url?: string;
   /** Default share image. */
   image?: string;
+  /** Language and country for sites that show a shared page, e.g. { ja: "ja_JP" }. Not needed for "en", "id", and names with a country, such as "pt-BR". */
+  ogLocales?: Record<string, string>;
 }
 export interface HeadTag {
   tag: "title" | "meta" | "link" | "script";
@@ -23,6 +25,12 @@ export interface HeadConfig {
 }
 
 const OG_LOCALE: Record<string, string> = { id: "id_ID", en: "en_US" };
+
+/** "pt-BR" becomes "pt_BR", and "zh-Hant-TW" becomes "zh_TW". A country is never guessed from the language. */
+const ogLocale = (locale: string, site?: SiteConfig): string | undefined => {
+  const [, language, country] = /^([a-z]{2,3})(?:-[a-z]{4})?-([a-z]{2})$/i.exec(locale) ?? [];
+  return site?.ogLocales?.[locale] ?? OG_LOCALE[locale] ?? (country && `${language.toLowerCase()}_${country.toUpperCase()}`);
+};
 
 export const metaOf = (page: Pick<ActivePage, "route" | "params" | "locale" | "data">): PageMeta => {
   const meta = page.route?.module?.meta;
@@ -47,7 +55,7 @@ export const buildHead = (page: ActivePage, { site, i18n }: HeadConfig): HeadTag
   property("og:description", meta.description);
   property("og:type", meta.type ?? "website");
   property("og:site_name", site?.name);
-  property("og:locale", OG_LOCALE[page.locale]);
+  property("og:locale", ogLocale(page.locale, site));
 
   if (site?.url && page.status === 200) {
     const url = (locale: string) => absoluteUrl(site, joinLocale(page.path, locale, i18n));
